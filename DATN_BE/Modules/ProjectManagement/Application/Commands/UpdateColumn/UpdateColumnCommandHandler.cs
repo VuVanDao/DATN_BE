@@ -28,12 +28,37 @@ public class UpdateColumnCommandHandler(
         await authorizationService.EnsureCanModifyProjectAsync(board.ProjectId, cancellationToken);
 
         var column = await context.Columns
+            .Include(col => col.Cards)
+                .ThenInclude(card => card.BlockedByDependencies)
+                    .ThenInclude(blockedBy => blockedBy.BlockingCard)
+                        .ThenInclude(blockingCard => blockingCard.Column)
             .FirstOrDefaultAsync(c => c.Id == request.ColumnId && c.BoardId == board.Id, cancellationToken)
             ?? throw new NotFoundException("Column", request.ColumnId);
 
         var oldTitle = column.Title;
         column.Title = request.Title.Trim();
-        column.IsDoneColumn = request.IsDoneColumn;
+
+        if(column.IsDoneColumn != request.IsDoneColumn)
+        {
+            if (request.IsDoneColumn == true)
+            {
+                var containCardsBlockedByAnotherCard = column.Cards
+                    .Any(c => c.BlockedByDependencies
+                                .Any(bd => bd.BlockingCard != null && !bd.BlockingCard.IsDeleted && !((bd.BlockingCard.Column != null && bd.BlockingCard.Column.IsDoneColumn) || bd.BlockingCard.IsCompleted)));
+                if (containCardsBlockedByAnotherCard == true)
+                {
+                    throw new BadRequestException("Không thể chuyển cột này thành cột hoàn thành vì có thẻ bị chặn bởi thẻ khác.");
+                }
+            }
+
+            var CardsBelongingToColumn = column.Cards;
+            foreach (var card in CardsBelongingToColumn)
+            {
+                card.IsCompleted = request.IsDoneColumn;
+            }
+            column.IsDoneColumn = request.IsDoneColumn;
+        }
+        
         await context.SaveChangesAsync(cancellationToken);
 
         if (mediator != null && currentUserService?.UserId is Guid actorId)
