@@ -2,7 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace DATN_BE.Modules.Workspaces.infrastructure.Configurations
+namespace DATN_BE.Modules.Workspaces.Infrastructure.Configurations
 {
     public class WorkspaceConfiguration : IEntityTypeConfiguration<Workspace>
     {

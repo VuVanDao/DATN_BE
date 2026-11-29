@@ -23,14 +23,4 @@
     <PackageReference Include="Scalar.AspNetCore" Version="2.17.3" />
   </ItemGroup>
 
-  <ItemGroup>
-    <None Include="Modules\Workspaces\Infrastructure\Configurations\WorkspaceMemberConfiguration.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Modules\ProjectManagement\Domain\Enum\" />
-    <Folder Include="Modules\Task\Domain\Enum\" />
-    <Folder Include="Modules\Task\Infrastructure\Configurations\" />
-  </ItemGroup>
-
 </Project>

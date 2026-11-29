@@ -17,7 +17,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace DATN_BE.Modules.Task.Presentation.Controller
+namespace DATN_BE.Modules.Task.Presentation.Controllers
 {
     [Authorize]
     [ApiController]

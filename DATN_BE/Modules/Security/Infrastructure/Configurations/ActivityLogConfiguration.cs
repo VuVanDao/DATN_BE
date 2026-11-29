@@ -2,7 +2,7 @@ using DATN_BE.Modules.Security.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace DATN_BE.Modules.Security.Infrastructure.Configuration
+namespace DATN_BE.Modules.Security.Infrastructure.Configurations
 {
     public class ActivityLogConfiguration : IEntityTypeConfiguration<ActivityLog>
     {
