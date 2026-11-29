@@ -1,5 +1,5 @@
 ﻿using DATN_BE.Modules.Identity.Domain.Entities;
-using DATN_BE.Modules.Identity.Domain.Job;
+using DATN_BE.Modules.Identity.Infrastructure.Jobs;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

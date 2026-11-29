@@ -208,7 +208,7 @@ namespace DATN_BE.Migrations
                     b.ToTable("Users", (string)null);
                 });
 
-            modelBuilder.Entity("DATN_BE.Modules.Identity.Domain.Job.PasswordResetSendBytEmailJob", b =>
+            modelBuilder.Entity("DATN_BE.Modules.Identity.Infrastructure.Jobs.PasswordResetSendBytEmailJob", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -886,7 +886,7 @@ namespace DATN_BE.Migrations
                     b.Navigation("Role");
                 });
 
-            modelBuilder.Entity("DATN_BE.Modules.Identity.Domain.Job.PasswordResetSendBytEmailJob", b =>
+            modelBuilder.Entity("DATN_BE.Modules.Identity.Infrastructure.Jobs.PasswordResetSendBytEmailJob", b =>
                 {
                     b.HasOne("DATN_BE.Modules.Identity.Domain.Entities.PasswordResetToken", null)
                         .WithMany()

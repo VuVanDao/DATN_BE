@@ -1,5 +1,5 @@
 using DATN_BE.Modules.Identity.Domain.Entities;
-using DATN_BE.Modules.Identity.Domain.Job;
+using DATN_BE.Modules.Identity.Infrastructure.Jobs;
 using DATN_BE.Modules.Notifications.Domain.Entities;
 using DATN_BE.Modules.ProjectManagement.Domain.Entities;
 using DATN_BE.Modules.Security.Domain.Entities;

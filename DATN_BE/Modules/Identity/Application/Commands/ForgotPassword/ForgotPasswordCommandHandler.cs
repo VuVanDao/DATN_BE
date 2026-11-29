@@ -1,6 +1,6 @@
 ﻿using DATN_BE.Modules.Identity.Domain.Entities;
 using DATN_BE.Modules.Identity.Domain.Enum;
-using DATN_BE.Modules.Identity.Domain.Job;
+using DATN_BE.Modules.Identity.Infrastructure.Jobs;
 using DATN_BE.Shared.Application.Exceptions;
 using DATN_BE.Shared.Application.Interfaces;
 using MediatR;
