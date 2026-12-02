@@ -53,6 +53,8 @@ namespace DATN_BE.Shared.Infrastructure.Persistence
             // Tự động áp dụng Global Query Filter cho Soft Delete (IsDeleted = false)
             foreach (var entityType in modelBuilder.Model.GetEntityTypes())
             {
+                // entityType.ClrType chính là kiểu class C# gốc của bảng đó (ví dụ: typeof(TodoItem) hoặc typeof(User)).
+                // Dòng if này kiểm tra: "Class này có triển khai (kế thừa) interface ISoftDelete không?". Nếu có thì mới đi tiếp vào trong, nếu không (ví dụ bảng AuditLog không cần xóa mềm) thì bỏ qua.
                 if (typeof(ISoftDelete).IsAssignableFrom(entityType.ClrType))
                 {
                     var parameter = Expression.Parameter(entityType.ClrType, "e");

@@ -19,7 +19,7 @@ namespace DATN_BE.Modules.Identity.infrastructure.Services
         public string GenerateToken(User user, string role)
         {
             var jwtSettings = _configuration.GetSection("JwtSettings");
-            var secretKey = jwtSettings["SecretKey"];
+            var secretKey = jwtSettings["SecretKey"]!;
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey));
             var credential = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
             var claims = new List<Claim>

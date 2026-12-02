@@ -36,7 +36,7 @@ namespace DATN_BE
             builder.Services.AddCors(options => options.AddPolicy("AllowAngularApp", policy =>
             {
                 policy.WithOrigins(allowedOrigins)
-                      .AllowAnyHeader()
+                      .AllowAnyHeader()// Bearer
                       .AllowAnyMethod()
                       .AllowCredentials();
             }));
