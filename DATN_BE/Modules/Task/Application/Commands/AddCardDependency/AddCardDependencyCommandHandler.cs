@@ -58,6 +58,8 @@ namespace DATN_BE.Modules.Task.Application.Commands.AddCardDependency
             var blockedCard = cards.First(c => c.Id == blockedCardId);
             var blockingCard = cards.First(c => c.Id == blockingCardId);
 
+            await _authorizationService.EnsureCanModifyProjectAsync(blockedCard.Column.Board.ProjectId, cancellationToken);
+
             if (blockedCard.Column.BoardId != blockingCard.Column.BoardId)
             {
                 throw new BadRequestException("Không thể tạo quan hệ phụ thuộc giữa các thẻ thuộc các bảng (Board) khác nhau.");
@@ -66,12 +68,10 @@ namespace DATN_BE.Modules.Task.Application.Commands.AddCardDependency
             var board = blockedCard.Column.Board;
             if (board.Type == BoardType.Scrum && blockedCard.SprintId != blockingCard.SprintId)
             {
-                throw new BadRequestException("Trong bảng Scrum, chỉ có thể tạo liên kết phụ thuộc giữa các thẻ trong cùng một Sprint hoặc cùng trong Backlog.");
+                throw new BadRequestException("Trong bảng Scrum, chỉ có thể tạo liên kết phụ thuộc giữa các thẻ trong cùng một Sprint");
             }
 
-            var projectId = board.ProjectId;
             var boardId = board.Id;
-            await _authorizationService.EnsureCanModifyProjectAsync(projectId, cancellationToken);
 
             var existing = await _context.CardDependencies
                 .AnyAsync(cd => cd.BlockedCardId == blockedCardId && cd.BlockingCardId == blockingCardId, cancellationToken);
@@ -154,8 +154,6 @@ namespace DATN_BE.Modules.Task.Application.Commands.AddCardDependency
             Guid boardId,
             CancellationToken cancellationToken)
         {
-            // Nếu ta thêm cạnh: blockingCardId -> blockedCardId
-            // Chu trình xảy ra nếu ĐÃ CÓ đường đi từ blockedCardId tới blockingCardId
             var allDependencies = await _context.CardDependencies
                 .AsNoTracking()
                 .Where(cd => cd.BlockedCard.Column.BoardId == boardId)
@@ -172,8 +170,6 @@ namespace DATN_BE.Modules.Task.Application.Commands.AddCardDependency
                 }
                 list.Add(dep.BlockedCardId);
             }
-
-            // BFS tìm đường từ blockedCardId tới blockingCardId
             var queue = new Queue<Guid>();
             var visited = new HashSet<Guid>();
 
@@ -182,7 +178,7 @@ namespace DATN_BE.Modules.Task.Application.Commands.AddCardDependency
 
             while (queue.Count > 0)
             {
-                var current = queue.Dequeue();// lấy phan tử đầu tiên trong hàng đợi
+                var current = queue.Dequeue();
                 if (current == blockingCardId)
                 {
                     return true;

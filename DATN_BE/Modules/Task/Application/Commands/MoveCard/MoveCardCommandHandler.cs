@@ -64,7 +64,7 @@ namespace DATN_BE.Modules.Task.Application.Commands.MoveCard
                     throw new BadRequestException($"Không thể chuyển thẻ vào cột Hoàn thành vì đang bị chặn bởi công việc chưa xong: {names}.");
                 }
             }
-            // id của cột gốc của card đang được kéo thả
+
             var oldColumnId = targetCard.ColumnId;
             var oldColumnTitle = targetCard.Column?.Title;
             var isOldColumnDone = targetCard.Column?.IsDoneColumn ?? false;
@@ -72,13 +72,11 @@ namespace DATN_BE.Modules.Task.Application.Commands.MoveCard
             if (oldColumnId == request.TargetColumnId)
             {
                 // TH1: KÉO THẢ TRONG CÙNG 1 CỘT
-                // tìm tất cả các card trong cột gốc (oldColumnId) ngoại trừ card đang được kéo thả (targetCard)
                 var cardsInColumn = await _context.Cards
                     .Where(c => c.ColumnId == oldColumnId && c.Id != targetCard.Id)
                     .OrderBy(c => c.Position)
                     .ToListAsync(cancellationToken);
 
-                // Chèn card vào vị trí mới
                 cardsInColumn.Insert(Math.Clamp(request.NewPosition, 0, cardsInColumn.Count), targetCard);
 
                 // Cập nhật lại Position cho tất cả thẻ trong cột
@@ -90,7 +88,6 @@ namespace DATN_BE.Modules.Task.Application.Commands.MoveCard
             else
             {
                 // TH2: KÉO THẢ SANG CỘT KHÁC
-                // Tìm danh sách các card của CỘT gốc (loại bỏ targetCard)
                 var cardsInOldColumn = await _context.Cards
                     .Where(c => c.ColumnId == oldColumnId && c.Id != targetCard.Id)
                     .OrderBy(c => c.Position)
@@ -101,17 +98,13 @@ namespace DATN_BE.Modules.Task.Application.Commands.MoveCard
                     cardsInOldColumn[i].Position = i;
                 }
 
-                // Lấy danh sách các card của CỘT đích (chèn targetCard vào)
                 var targetCards = await _context.Cards
                     .Where(c => c.ColumnId == request.TargetColumnId && c.Id != targetCard.Id)
                     .OrderBy(c => c.Position)
                     .ToListAsync(cancellationToken);
 
-                // Đổi colId của targetCard sang cột mới
                 targetCard.ColumnId = request.TargetColumnId;
 
-                // Cập nhật trạng thái hoàn thành 2 chiều:
-                // Kéo vào cột Done -> tự động hoàn thành; Kéo ra khỏi cột Done -> huỷ hoàn thành
                 if (targetColumn.IsDoneColumn)
                 {
                     targetCard.IsCompleted = true;
