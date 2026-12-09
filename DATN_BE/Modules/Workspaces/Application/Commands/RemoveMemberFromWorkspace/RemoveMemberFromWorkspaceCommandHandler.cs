@@ -21,11 +21,8 @@ namespace DATN_BE.Modules.Workspaces.Application.Commands.RemoveMemberFromProjec
         }
         public async Task<string> Handle(RemoveMemberFromWorkspaceCommand request, CancellationToken cancellationToken)
         {
-            // 1. Xác thực người dùng hiện tại
             var currentUserId = _currentUserService.UserId
                 ?? throw new UnauthorizedException("Bạn cần đăng nhập để thực hiện hành động này");
-
-            // 2. Tìm Workspace
             var workspace = await _context.Workspaces
                 .Where(w => w.Id == request.WorkspaceId && (w.OwnerId == currentUserId || w.Members.Any(m => m.UserId == currentUserId)))
                 .FirstOrDefaultAsync( cancellationToken)
@@ -39,18 +36,16 @@ namespace DATN_BE.Modules.Workspaces.Application.Commands.RemoveMemberFromProjec
                 throw new ForbiddenException("Bạn không có quyền xoá thành viên khỏi Workspace này");
             }
 
-            // 4. Chặn xoá chính Chủ sở hữu Workspace
             if (request.MemberId == workspace.OwnerId)
             {
                 throw new BadRequestException("Chủ sở hữu không thể bị xoá khỏi Workspace. Vui lòng chuyển giao quyền sở hữu hoặc xoá Workspace");
             }
 
-            // 5. Thành viên phải đang tồn tại trong Workspace
             var targetMember = await _context.WorkspaceMembers
                 .FirstOrDefaultAsync(wm => wm.WorkspaceId == request.WorkspaceId && wm.UserId == request.MemberId, cancellationToken)
                 ?? throw new NotFoundException("Thành viên không tồn tại trong Workspace này");
 
-            // 6. Chặn nếu thành viên đang là Trưởng dự án ở bất kỳ project nào trong Workspace
+            // Chặn nếu thành viên đang là Trưởng dự án ở bất kỳ project nào trong Workspace
             // trả về tên các project
             var leaderProjectNames = await _context.ProjectMembers
                 .Where(pm => pm.UserId == request.MemberId
@@ -65,13 +60,12 @@ namespace DATN_BE.Modules.Workspaces.Application.Commands.RemoveMemberFromProjec
                     "Vui lòng chuyển giao vai trò Trưởng dự án trước khi xoá khỏi Workspace");
             }
 
-            // 7. Gỡ thành viên khỏi mọi Project trong Workspace này
             var ListOfParticipatingMemberProjects = await _context.ProjectMembers
                 .Where(pm => pm.UserId == request.MemberId && pm.Project.WorkspaceId == request.WorkspaceId)
                 .ToListAsync(cancellationToken);
             _context.ProjectMembers.RemoveRange(ListOfParticipatingMemberProjects);
 
-            // 8. Bỏ gán thành viên khỏi mọi Card thuộc Workspace này (CHỈ trong Workspace này)
+   
             var cardsAssignedToMember = await _context.Cards
                .Where(c => c.Column.Board.Project.WorkspaceId == request.WorkspaceId && c.AssigneeId == request.MemberId)
                .ToListAsync(cancellationToken);
@@ -81,15 +75,32 @@ namespace DATN_BE.Modules.Workspaces.Application.Commands.RemoveMemberFromProjec
                 card.AssigneeId = null;
             }
             
-            // 9. Xoá thành viên khỏi Workspace
+            // 9. Xoá các tuỳ chọn bảng (đã xem gần đây / đã ghim) của thành viên trong Workspace này
+            var workspaceBoardIds = await _context.Boards
+                .IgnoreQueryFilters()
+                .Where(b => b.Project.WorkspaceId == request.WorkspaceId)
+                .Select(b => b.Id)
+                .ToListAsync(cancellationToken);
+
+            if (workspaceBoardIds.Count > 0)
+            {
+                var boardPreferences = await _context.UserBoardPreferences
+                    .Where(ubp => ubp.UserId == request.MemberId && workspaceBoardIds.Contains(ubp.BoardId))
+                    .ToListAsync(cancellationToken);
+
+                if (boardPreferences.Count > 0)
+                {
+                    _context.UserBoardPreferences.RemoveRange(boardPreferences);
+                }
+            }
+
             _context.WorkspaceMembers.Remove(targetMember);
 
-            // 10. Một SaveChanges duy nhất => mọi thay đổi trên nằm trong cùng 1 transaction
             await _context.SaveChangesAsync(cancellationToken);
 
-            return isOwner
-                ? "Xoá thành viên khỏi Workspace thành công."
-                : "Rời khỏi workspace thành công";
+            return isSelfLeave
+                ? "Rời khỏi workspace thành công"
+                : "Xoá thành viên khỏi Workspace thành công.";
         }
     }
 }

@@ -65,6 +65,27 @@ namespace DATN_BE.Modules.ProjectManagement.Application.Commands.RemoveMemberFro
                 card.AssigneeId = null;
             }
 
+            if (request.MemberId != project.Workspace.OwnerId)
+            {
+                var projectBoardIds = await _context.Boards
+                    .IgnoreQueryFilters()
+                    .Where(b => b.ProjectId == project.Id)
+                    .Select(b => b.Id)
+                    .ToListAsync(cancellationToken);
+
+                if (projectBoardIds.Count > 0)
+                {
+                    var boardPreferences = await _context.UserBoardPreferences
+                        .Where(ubp => ubp.UserId == request.MemberId && projectBoardIds.Contains(ubp.BoardId))
+                        .ToListAsync(cancellationToken);
+
+                    if (boardPreferences.Count > 0)
+                    {
+                        _context.UserBoardPreferences.RemoveRange(boardPreferences);
+                    }
+                }
+            }
+
             _context.ProjectMembers.Remove(targetMember);
 
             await _context.SaveChangesAsync(cancellationToken);

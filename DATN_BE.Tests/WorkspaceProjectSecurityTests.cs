@@ -688,6 +688,77 @@ public class WorkspaceProjectSecurityTests
         Assert.Empty(await f.Db.UserBoardPreferences.ToListAsync());
     }
 
+    [Fact]
+    public async Task Leaving_workspace_removes_only_that_members_board_preferences_in_workspace()
+    {
+        await using var f = await Fixture.Create();
+        var deletedBoard = new Board
+        {
+            ProjectId = f.Project.Id,
+            Title = "Deleted Board",
+            Slug = "deleted-board",
+            IsDeleted = true,
+            DeletedAt = DateTimeOffset.UtcNow.AddDays(-1)
+        };
+        var otherWorkspace = new Workspace { Name = "Other WS", Slug = "other-ws", OwnerId = f.Owner.Id };
+        var otherProject = new Project { Name = "Other PRJ", ProjectKey = "OTH", WorkspaceId = otherWorkspace.Id, CreatedById = f.Owner.Id };
+        var otherBoard = new Board { ProjectId = otherProject.Id, Title = "Other Board", Slug = "other-board" };
+        f.Db.Workspaces.Add(otherWorkspace);
+        f.Db.Projects.Add(otherProject);
+        f.Db.Boards.AddRange(deletedBoard, otherBoard);
+        f.Db.UserBoardPreferences.AddRange(
+            new UserBoardPreference { UserId = f.Member.Id, BoardId = f.Board.Id, IsPinned = true },
+            new UserBoardPreference { UserId = f.Member.Id, BoardId = deletedBoard.Id, IsPinned = false },
+            new UserBoardPreference { UserId = f.Member.Id, BoardId = otherBoard.Id, IsPinned = true },
+            new UserBoardPreference { UserId = f.Leader.Id, BoardId = f.Board.Id, IsPinned = true });
+        await f.Db.SaveChangesAsync();
+        f.Db.ChangeTracker.Clear();
+
+        f.Current.UserId = f.Member.Id;
+        var message = await new RemoveMemberFromWorkspaceCommandHandler(f.Db, f.Current)
+            .Handle(new(f.Workspace.Id, f.Member.Id), default);
+
+        Assert.Equal("Rời khỏi workspace thành công", message);
+        var remaining = await f.Db.UserBoardPreferences.AsNoTracking().ToListAsync();
+        Assert.Equal(2, remaining.Count);
+        Assert.Contains(remaining, p => p.UserId == f.Member.Id && p.BoardId == otherBoard.Id);
+        Assert.Contains(remaining, p => p.UserId == f.Leader.Id && p.BoardId == f.Board.Id);
+    }
+
+    [Fact]
+    public async Task Removing_project_member_cleans_up_their_board_preferences_for_that_project()
+    {
+        await using var f = await Fixture.Create();
+        var secondProject = new Project { Name = "Second", ProjectKey = "SEC", WorkspaceId = f.Workspace.Id, CreatedById = f.Owner.Id };
+        var secondBoard = new Board { ProjectId = secondProject.Id, Title = "Second Board", Slug = "second-board" };
+        f.Db.Projects.Add(secondProject);
+        f.Db.ProjectMembers.AddRange(
+            new ProjectMember { ProjectId = secondProject.Id, UserId = f.Member.Id, RoleId = f.MemberRole.Id },
+            new ProjectMember { ProjectId = f.Project.Id, UserId = f.Owner.Id, RoleId = f.MemberRole.Id });
+        f.Db.Boards.Add(secondBoard);
+        f.Db.UserBoardPreferences.AddRange(
+            new UserBoardPreference { UserId = f.Member.Id, BoardId = f.Board.Id, IsPinned = true },
+            new UserBoardPreference { UserId = f.Member.Id, BoardId = secondBoard.Id, IsPinned = true },
+            new UserBoardPreference { UserId = f.Leader.Id, BoardId = f.Board.Id, IsPinned = true },
+            new UserBoardPreference { UserId = f.Owner.Id, BoardId = f.Board.Id, IsPinned = true });
+        await f.Db.SaveChangesAsync();
+        f.Db.ChangeTracker.Clear();
+
+        f.Current.UserId = f.Member.Id;
+        Assert.True(await new RemoveMemberFormProjectCommandHandler(f.Db, f.Current)
+            .Handle(new(f.Project.Id, f.Member.Id), default));
+
+        f.Current.UserId = f.Owner.Id;
+        Assert.True(await new RemoveMemberFormProjectCommandHandler(f.Db, f.Current)
+            .Handle(new(f.Project.Id, f.Owner.Id), default));
+
+        var remaining = await f.Db.UserBoardPreferences.AsNoTracking().ToListAsync();
+        Assert.Equal(3, remaining.Count);
+        Assert.Contains(remaining, p => p.UserId == f.Member.Id && p.BoardId == secondBoard.Id);
+        Assert.Contains(remaining, p => p.UserId == f.Leader.Id && p.BoardId == f.Board.Id);
+        Assert.Contains(remaining, p => p.UserId == f.Owner.Id && p.BoardId == f.Board.Id);
+    }
+
     private static async Task Check(Func<Task> action, bool allowed)
     {
         if (allowed) await action();
