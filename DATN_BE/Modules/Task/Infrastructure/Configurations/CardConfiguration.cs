@@ -47,6 +47,8 @@ namespace DATN_BE.Modules.Task.Infrastructure.Configurations
 
             // Index thông thường phục vụ ORDER BY Position nhanh chóng
             builder.HasIndex(c => new { c.ColumnId, c.Position });
+
+            builder.HasIndex(c => new {c.AssigneeId, c.CompletedAt});
         }
     }
 }

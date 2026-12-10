@@ -132,7 +132,7 @@ namespace DATN_BE.Shared.Infrastructure.Persistence
             var now = DateTimeOffset.UtcNow;
             foreach (var entry in ChangeTracker.Entries())
             {
-                // A. Tự động cập nhật CreatedAt và UpdatedAt cho BaseEntity
+
                 if (entry.Entity is BaseEntity baseEntity)
                 {
                     if (entry.State == EntityState.Added)
@@ -145,19 +145,35 @@ namespace DATN_BE.Shared.Infrastructure.Persistence
                         baseEntity.UpdatedAt = now;
                     }
                 }
-                // B. Tự động chuyển đổi Xóa cứng thành Xóa mềm cho ISoftDelete
+
                 if (entry.Entity is ISoftDelete softDeleteEntity && entry.State == EntityState.Deleted)
                 {
-                    // Chuyển trạng thái từ "Xóa khỏi DB" thành "Cập nhật dòng này"
                     entry.State = EntityState.Modified;
-                    // Gán các cờ xóa mềm
                     softDeleteEntity.IsDeleted = true;
                     softDeleteEntity.DeletedAt = now;
 
-                    // Nếu đối tượng đó cũng kế thừa BaseEntity, cập nhật luôn UpdatedAt
                     if (entry.Entity is BaseEntity entityWithBase)
                     {
                         entityWithBase.UpdatedAt = now;
+                    }
+                }
+                if(entry.Entity is Card card)
+                {
+                    if (entry.State == EntityState.Modified)
+                    {
+                        var isCompletedProp = entry.Property(nameof(Card.IsCompleted));
+                        if (isCompletedProp.IsModified)
+                        {
+                            var wasCompleted = (bool)(isCompletedProp.OriginalValue ?? false);
+                            if (!wasCompleted && card.IsCompleted)
+                            {
+                                card.CompletedAt = now;
+                            }
+                             else if (wasCompleted && !card.IsCompleted)
+                            {
+                                card.CompletedAt = null;
+                            }   
+                        }
                     }
                 }
             }

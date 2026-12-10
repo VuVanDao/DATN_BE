@@ -642,6 +642,9 @@ namespace DATN_BE.Migrations
                     b.Property<Guid>("ColumnId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("CoverUrl")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
@@ -701,11 +704,11 @@ namespace DATN_BE.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AssigneeId");
-
                     b.HasIndex("ReporterId");
 
                     b.HasIndex("SprintId");
+
+                    b.HasIndex("AssigneeId", "CompletedAt");
 
                     b.HasIndex("ColumnId", "Position");
 

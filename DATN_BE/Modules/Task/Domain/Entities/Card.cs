@@ -17,7 +17,8 @@ namespace DATN_BE.Modules.Task.Domain.Entities
         public DateTimeOffset? StartDate { get; set; }
         public DateTimeOffset? DueDate { get; set; }
         public bool IsCompleted { get; set; } = false;
-
+        public DateTimeOffset? CompletedAt { get; set; }
+        
         // Thuộc Column nào
         public Guid ColumnId { get; set; }
         public Column Column { get; set; } = null!;
