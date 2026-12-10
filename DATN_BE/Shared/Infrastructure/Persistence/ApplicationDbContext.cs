@@ -42,6 +42,7 @@ namespace DATN_BE.Shared.Infrastructure.Persistence
         public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
         public DbSet<LoginHistory> LoginHistories => Set<LoginHistory>();
         public DbSet<PasswordResetSendBytEmailJob> PasswordResetEmailJob => Set<PasswordResetSendBytEmailJob>();
+        public DbSet<SprintCardSnapshot> SprintCardSnapshots => Set<SprintCardSnapshot>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

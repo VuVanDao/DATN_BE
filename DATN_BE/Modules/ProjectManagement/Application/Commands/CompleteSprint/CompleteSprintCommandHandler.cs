@@ -1,4 +1,5 @@
 ﻿using DATN_BE.Modules.ProjectManagement.Application.DTOs;
+using DATN_BE.Modules.ProjectManagement.Domain.Entities;
 using DATN_BE.Modules.ProjectManagement.Domain.Enum;
 using DATN_BE.Modules.ProjectManagement.Presentation.Hubs;
 using DATN_BE.Shared.Application.Exceptions;
@@ -60,11 +61,39 @@ namespace DATN_BE.Modules.ProjectManagement.Application.Commands.CompleteSprint
 
                 if (!targetSprintExists)
                 {
-                    throw new BadRequestException("Sprint đích để chuyển thẻ chưa hoàn thành không hợp lệ hoặc không ở trạng thái Future.");
+                    throw new BadRequestException("Sprint đích để chuyển thẻ chưa hoàn thành không hợp lệ hoặc không ở trạng thái sẵn sàng.");
                 }
             }
+            var closedAt = DateTimeOffset.UtcNow;
 
-            // Tách các task chưa hoàn thành (không ở cột Done và chưa được đánh dấu hoàn thành)
+            var snapshots = sprint.Cards.Select(card =>
+            {
+                var isDone = (card.Column != null && card.Column.IsDoneColumn) || card.IsCompleted;
+                var effectiveDeadline = card.DueDate ?? sprint.EndDate;
+                var completedAt = isDone ? (card.CompletedAt ?? closedAt) : (DateTimeOffset?)null;
+                var wasOnTime = isDone && completedAt.Value <= effectiveDeadline;
+
+                return new SprintCardSnapshot
+                {
+                    SprintId = sprint.Id,
+                    CardId = card.Id,
+                    AssigneeId = card.AssigneeId,
+                    CardTitle = card.Title,
+                    Priority = card.Priority,
+                    StoryPoints = card.StoryPoints,
+                    DueDate = card.DueDate,
+                    CompletedAt = completedAt,
+                    WasCompleted = isDone,
+                    WasOnTime = wasOnTime,
+                    IsCarriedOver = !isDone
+                };
+            }).ToList();
+
+            if (snapshots.Count > 0)
+            {
+                _context.SprintCardSnapshots.AddRange(snapshots);
+            }
+            
             var unfinishedCards = sprint.Cards
                 .Where(c => !((c.Column != null && c.Column.IsDoneColumn) || c.IsCompleted))
                 .ToList();

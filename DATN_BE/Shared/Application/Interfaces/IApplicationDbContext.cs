@@ -30,6 +30,7 @@ namespace DATN_BE.Shared.Application.Interfaces
         DbSet<PasswordResetToken> PasswordResetTokens { get; }
         DbSet<LoginHistory> LoginHistories { get; }
         DbSet<PasswordResetSendBytEmailJob> PasswordResetEmailJob { get; }
+        DbSet<SprintCardSnapshot> SprintCardSnapshots { get; }
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     }
 }

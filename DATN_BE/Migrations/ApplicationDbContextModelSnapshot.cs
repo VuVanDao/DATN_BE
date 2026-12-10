@@ -523,6 +523,69 @@ namespace DATN_BE.Migrations
                     b.ToTable("Sprints", (string)null);
                 });
 
+            modelBuilder.Entity("DATN_BE.Modules.ProjectManagement.Domain.Entities.SprintCardSnapshot", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AssigneeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CardId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CardTitle")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("DueDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsCarriedOver")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Priority")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("SprintId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("StoryPoints")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("WasCompleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("WasOnTime")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssigneeId");
+
+                    b.HasIndex("CardId");
+
+                    b.HasIndex("SprintId", "AssigneeId");
+
+                    b.HasIndex("SprintId", "CardId")
+                        .IsUnique();
+
+                    b.ToTable("SprintCardSnapshots", (string)null);
+                });
+
             modelBuilder.Entity("DATN_BE.Modules.ProjectManagement.Domain.Entities.UserBoardPreference", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -1003,6 +1066,32 @@ namespace DATN_BE.Migrations
                     b.Navigation("Project");
                 });
 
+            modelBuilder.Entity("DATN_BE.Modules.ProjectManagement.Domain.Entities.SprintCardSnapshot", b =>
+                {
+                    b.HasOne("DATN_BE.Modules.Identity.Domain.Entities.User", "Assignee")
+                        .WithMany()
+                        .HasForeignKey("AssigneeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("DATN_BE.Modules.Task.Domain.Entities.Card", "Card")
+                        .WithMany()
+                        .HasForeignKey("CardId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("DATN_BE.Modules.ProjectManagement.Domain.Entities.Sprint", "Sprint")
+                        .WithMany("CardSnapshots")
+                        .HasForeignKey("SprintId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Assignee");
+
+                    b.Navigation("Card");
+
+                    b.Navigation("Sprint");
+                });
+
             modelBuilder.Entity("DATN_BE.Modules.ProjectManagement.Domain.Entities.UserBoardPreference", b =>
                 {
                     b.HasOne("DATN_BE.Modules.ProjectManagement.Domain.Entities.Board", "Board")
@@ -1211,6 +1300,8 @@ namespace DATN_BE.Migrations
 
             modelBuilder.Entity("DATN_BE.Modules.ProjectManagement.Domain.Entities.Sprint", b =>
                 {
+                    b.Navigation("CardSnapshots");
+
                     b.Navigation("Cards");
                 });
 

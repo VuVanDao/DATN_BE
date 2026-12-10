@@ -26,5 +26,6 @@ namespace DATN_BE.Modules.ProjectManagement.Domain.Entities
 
         // Navigation Properties
         public ICollection<Card> Cards { get; set; } = new List<Card>();
+        public ICollection<SprintCardSnapshot> CardSnapshots { get; set; } = new List<SprintCardSnapshot>();
     }
 }
