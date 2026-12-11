@@ -71,7 +71,7 @@ namespace DATN_BE.Modules.ProjectManagement.Application.Commands.CompleteSprint
                 var isDone = (card.Column != null && card.Column.IsDoneColumn) || card.IsCompleted;
                 var effectiveDeadline = card.DueDate ?? sprint.EndDate;
                 var completedAt = isDone ? (card.CompletedAt ?? closedAt) : (DateTimeOffset?)null;
-                var wasOnTime = isDone && completedAt.Value <= effectiveDeadline;
+                var wasOnTime = isDone && completedAt!.Value <= effectiveDeadline;
 
                 return new SprintCardSnapshot
                 {

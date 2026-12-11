@@ -10,7 +10,6 @@ namespace DATN_BE.Modules.ProjectManagement.Application.Services
         public bool IsCompleted { get; init; }
         public DateTimeOffset? EffectiveDeadline { get; init; }
         public DateTimeOffset? CompletedAt { get; init; }
-        public DateTimeOffset? StartedAt { get; init; }
         public int Weight { get; init; }
         public int StoryPoints { get; init; }
         public bool IsCarriedOver { get; init; }
@@ -69,8 +68,6 @@ namespace DATN_BE.Modules.ProjectManagement.Application.Services
             int totalStoryPoints = 0;
             int completedStoryPoints = 0;
 
-            double totalCycleTimeHours = 0;
-            int cycleTimeCount = 0;
 
             foreach (var task in tasks)
             {
@@ -95,11 +92,6 @@ namespace DATN_BE.Modules.ProjectManagement.Application.Services
                         var doneAt = task.CompletedAt ?? evaluationTime;
                         if (doneAt <= task.EffectiveDeadline.Value) completedOnTime++;
                         else completedLate++;
-                    }
-                    if (task.StartedAt.HasValue && task.CompletedAt.HasValue && task.CompletedAt.Value >= task.StartedAt.Value)
-                    {
-                        totalCycleTimeHours += (task.CompletedAt.Value - task.StartedAt.Value).TotalHours;
-                        cycleTimeCount++;
                     }
                 }
                 else
@@ -156,10 +148,6 @@ namespace DATN_BE.Modules.ProjectManagement.Application.Services
             dto.CompletionRate = completionRate;
             dto.OnTimeRate = onTimeRate;
             dto.WeightedCompletionRate = weightedCompletionRate;
-
-            dto.AverageCycleTimeHours = cycleTimeCount > 0
-                ? Math.Round(totalCycleTimeHours / cycleTimeCount, 1)
-                : null;
 
             dto.ProductivityScore = score;
 

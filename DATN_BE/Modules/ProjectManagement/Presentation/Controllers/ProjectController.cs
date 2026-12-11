@@ -17,6 +17,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using DATN_BE.Modules.ProjectManagement.Application.Queries.GetProjectRoles;
+using DATN_BE.Modules.ProjectManagement.Application.Queries.GetProjectProductivity;
 
 namespace DATN_BE.Modules.ProjectManagement.Presentation.Controllers
 {
@@ -170,6 +171,25 @@ namespace DATN_BE.Modules.ProjectManagement.Presentation.Controllers
         {
             var result = await _mediator.Send(new GetProjectRoleQuery());
             return Ok(ApiResponse<List<ProjectRoleDto>>.Ok(result, "Lấy danh sách các vai trò phạm vi dự án thành công"));
+        }
+        /// <summary>
+        /// Đánh giá năng suất thành viên trong Dự án (hỗ trợ cả Kanban và Scrum).
+        /// WorkspaceOwner / ProjectLeader xem cả nhóm; ProjectMember xem dữ liệu của chính mình.
+        /// </summary>
+        [HttpGet("{projectId:guid}/productivity")]
+        public async Task<ActionResult<ApiResponse<ProjectProductivityReportDto>>> GetProjectProductivity(
+            Guid projectId,
+            [FromQuery] Guid? boardId,
+            [FromQuery] Guid? sprintId,
+            [FromQuery] DateTimeOffset? fromDate,
+            [FromQuery] DateTimeOffset? toDate,
+            CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(new GetProjectProductivityQuery(projectId, boardId, sprintId, fromDate, toDate),cancellationToken);
+
+            return Ok(ApiResponse<ProjectProductivityReportDto>.Ok(
+                result,
+                "Lấy báo cáo năng suất dự án thành công."));
         }
     }
 }

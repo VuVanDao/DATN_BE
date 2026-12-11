@@ -29,7 +29,6 @@ namespace DATN_BE.Modules.ProjectManagement.Application.DTOs
         public double CompletionRate { get; set; } // ti le hoan thanh
         public double? OnTimeRate { get; set; }// ti le dung han
         public double WeightedCompletionRate { get; set; }
-        public double? AverageCycleTimeHours { get; set; }
         // tong diem, xep loai
         public double? ProductivityScore { get; set; }
         public ProductivityLevel Level { get; set; } = ProductivityLevel.NoData;
