@@ -2,6 +2,7 @@ using DATN_BE.Modules.ProjectManagement.Application.DTOs;
 using DATN_BE.Modules.ProjectManagement.Domain.Entities;
 using DATN_BE.Modules.ProjectManagement.Domain.Enum;
 using DATN_BE.Modules.Task.Application.DTOs;
+using DATN_BE.Modules.Task.Domain.Entities;
 using DATN_BE.Shared.Application.Exceptions;
 using DATN_BE.Shared.Application.Interfaces;
 using MediatR;
@@ -69,10 +70,10 @@ namespace DATN_BE.Modules.ProjectManagement.Application.Queries.GetProjectBacklo
             }
 
             // 3. Lấy các Product Backlog Item của Bảng Scrum này (c.Column.BoardId == scrumBoard.Id và SprintId == null)
-            var backlogCards = new List<DATN_BE.Modules.Task.Domain.Entities.Card>();
+            var ProductBacklogItems = new List<Card>();
             if (scrumBoard != null)
             {
-                backlogCards = await _context.Cards
+                ProductBacklogItems = await _context.Cards
                     .AsNoTracking()
                     .Where(c => c.Column.BoardId == scrumBoard.Id && c.SprintId == null)
                     .Include(c => c.Assignee)
@@ -86,12 +87,10 @@ namespace DATN_BE.Modules.ProjectManagement.Application.Queries.GetProjectBacklo
                     .ToListAsync(cancellationToken);
             }
 
-
-
             var activeSprintEntity = sprints.FirstOrDefault(s => s.Status == SprintStatus.Active);
             var futureSprintEntities = sprints.Where(s => s.Status == SprintStatus.Future).ToList();
 
-            var backlogCardDtos = backlogCards.Select(c => new CardDto
+            var backlogCardDtos = ProductBacklogItems.Select(c => new CardDto
             {
                 Id = c.Id,
                 Title = c.Title,

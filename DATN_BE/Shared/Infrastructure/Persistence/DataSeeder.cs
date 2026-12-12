@@ -1,16 +1,24 @@
 using DATN_BE.Modules.Identity.Domain.Entities;
 using DATN_BE.Modules.Identity.Domain.Enum;
 using DATN_BE.Shared.Domain.Constants;
+using DATN_BE.Shared.Infrastructure.Persistence.Seeding;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace DATN_BE.Shared.Infrastructure.Persistence
 {
     public static class DataSeeder
     {
-        public static async Task SeedAsync(ApplicationDbContext context)
+        public static async Task SeedAsync(
+            ApplicationDbContext context,
+            bool seedDemoData = false,
+            ILogger? logger = null)
         {
             // 0. Tự động áp dụng Migration nếu database chưa cập nhật
-            await context.Database.MigrateAsync();
+            if (context.Database.IsRelational())
+            {
+                await context.Database.MigrateAsync();
+            }
 
             // 1. Seed Roles nếu chưa có (Duyệt từng Role)
             var defaultRoles = new List<Role>
@@ -55,6 +63,12 @@ namespace DATN_BE.Shared.Infrastructure.Persistence
                     await context.Users.AddAsync(systemAdminAccount);
                     await context.SaveChangesAsync();
                 }
+            }
+
+            // 3. Seed dữ liệu mẫu (chỉ chạy ở môi trường Development khi DB chưa có dữ liệu demo)
+            if (seedDemoData)
+            {
+                await DemoDataSeeder.SeedAsync(context, logger);
             }
         }
     }

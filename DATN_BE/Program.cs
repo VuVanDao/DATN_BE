@@ -117,8 +117,12 @@ namespace DATN_BE
             using (var scope = app.Services.CreateScope())
             {
                 var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+                var seedDemoData = app.Environment.IsDevelopment()
+                    && builder.Configuration.GetValue<bool>("SeedDemoData", defaultValue: true);
+
                 await context.Database.MigrateAsync();
-                await DataSeeder.SeedAsync(context);
+                await DataSeeder.SeedAsync(context, seedDemoData, logger);
             }
 
             // 8. Middleware Pipeline
