@@ -2,8 +2,12 @@ using DATN_BE.Modules.Identity.Application.Commands.AdminCreateUser;
 using DATN_BE.Modules.Identity.Application.Commands.AdminDeleteUser;
 using DATN_BE.Modules.Identity.Application.Commands.AdminUpdateUser;
 using DATN_BE.Modules.Identity.Application.Commands.AssignUserRoles;
+using DATN_BE.Modules.Identity.Application.Commands.RevokeUserSessions;
 using DATN_BE.Modules.Identity.Application.Commands.UpdateUserStatus;
 using DATN_BE.Modules.Identity.Application.DTOs;
+using DATN_BE.Modules.Identity.Application.Queries.GetAdminLoginHistories;
+using DATN_BE.Modules.Identity.Application.Queries.GetAdminOverview;
+using DATN_BE.Modules.Identity.Application.Queries.GetAdminWorkspaces;
 using DATN_BE.Modules.Identity.Application.Queries.GetRoles;
 using DATN_BE.Modules.Identity.Application.Queries.GetUsers;
 using DATN_BE.Shared.Application.Models;
@@ -92,6 +96,19 @@ namespace DATN_BE.Modules.Identity.Presentation.Controllers
             return Ok(ApiResponse<bool>.Ok(true, "Xóa người dùng thành công."));
         }
 
+        /// <summary>
+        /// [Admin] Thu hồi toàn bộ phiên đăng nhập (Refresh Token) đang hoạt động của một người dùng
+        /// </summary>
+        [HttpPost("users/{id:guid}/revoke-sessions")]
+        public async Task<ActionResult<ApiResponse<int>>> RevokeUserSessions(Guid id)
+        {
+            var revokedCount = await _mediator.Send(new RevokeUserSessionsCommand { UserId = id });
+            var message = revokedCount > 0
+                ? $"Đã thu hồi {revokedCount} phiên đăng nhập đang hoạt động."
+                : "Người dùng hiện không có phiên đăng nhập nào đang hoạt động.";
+            return Ok(ApiResponse<int>.Ok(revokedCount, message));
+        }
+
         #endregion
 
         #region --- 2. Roles Management ---
@@ -104,6 +121,40 @@ namespace DATN_BE.Modules.Identity.Presentation.Controllers
         {
             var result = await _mediator.Send(new GetRolesQuery());
             return Ok(ApiResponse<List<RoleDto>>.Ok(result, "Lấy danh sách vai trò thành công."));
+        }
+
+        #endregion
+
+        #region --- 3. System Overview, Workspaces & Security ---
+
+        /// <summary>
+        /// [Admin] Thống kê tổng quan toàn hệ thống
+        /// </summary>
+        [HttpGet("overview")]
+        public async Task<ActionResult<ApiResponse<AdminOverviewDto>>> GetOverview()
+        {
+            var result = await _mediator.Send(new GetAdminOverviewQuery());
+            return Ok(ApiResponse<AdminOverviewDto>.Ok(result, "Lấy thống kê tổng quan hệ thống thành công."));
+        }
+
+        /// <summary>
+        /// [Admin] Danh sách tất cả không gian làm việc trên toàn nền tảng (chỉ giám sát tổng quan)
+        /// </summary>
+        [HttpGet("workspaces")]
+        public async Task<ActionResult<ApiResponse<PagedResult<AdminWorkspaceDto>>>> GetWorkspaces([FromQuery] GetAdminWorkspacesQuery query)
+        {
+            var result = await _mediator.Send(query);
+            return Ok(ApiResponse<PagedResult<AdminWorkspaceDto>>.Ok(result, "Lấy danh sách không gian làm việc thành công."));
+        }
+
+        /// <summary>
+        /// [Admin] Nhật ký lịch sử đăng nhập toàn hệ thống
+        /// </summary>
+        [HttpGet("security/login-histories")]
+        public async Task<ActionResult<ApiResponse<PagedResult<AdminLoginHistoryDto>>>> GetLoginHistories([FromQuery] GetAdminLoginHistoriesQuery query)
+        {
+            var result = await _mediator.Send(query);
+            return Ok(ApiResponse<PagedResult<AdminLoginHistoryDto>>.Ok(result, "Lấy nhật ký đăng nhập hệ thống thành công."));
         }
 
         #endregion
