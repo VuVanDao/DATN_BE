@@ -10,8 +10,8 @@ namespace DATN_BE.Modules.ProjectManagement.Application.DTOs
         public Guid? DefaultScrumColumnId { get; set; }
         public SprintDto? ActiveSprint { get; set; }
         public List<SprintDto> FutureSprints { get; set; } = new();
-        public List<CardDto> BacklogCards { get; set; } = new();
-        public int BacklogTotalCards { get; set; }
-        public int BacklogTotalStoryPoints { get; set; }
+        public List<CardDto> ProductBacklogItems { get; set; } = new();
+        public int ProductBacklogTotalItems { get; set; }
+        public int ProductBacklogTotalStoryPoints { get; set; }
     }
 }

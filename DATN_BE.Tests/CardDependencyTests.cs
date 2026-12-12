@@ -111,7 +111,7 @@ public class CardDependencyTests
     }
 
     [Fact]
-    public async Task SearchCandidates_InScrumBoard_ForBacklogCard_OnlyReturnsBacklogCards()
+    public async Task SearchCandidates_InScrumBoard_ForProductBacklogItem_OnlyReturnsProductBacklogItems()
     {
         var f = await SetupAsync();
         var handler = new SearchCardCandidatesQueryHandler(f.Db, f.Auth);

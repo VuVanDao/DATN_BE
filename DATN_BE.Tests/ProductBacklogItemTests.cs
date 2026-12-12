@@ -3,7 +3,7 @@ using DATN_BE.Modules.Identity.Domain.Enum;
 using DATN_BE.Modules.ProjectManagement.Application.Commands.MoveCardToSprint;
 using DATN_BE.Modules.ProjectManagement.Domain.Entities;
 using DATN_BE.Modules.ProjectManagement.Domain.Enum;
-using DATN_BE.Modules.Task.Application.Commands.CreateBacklogCard;
+using DATN_BE.Modules.Task.Application.Commands.CreateProductBacklogItem;
 using DATN_BE.Modules.Task.Domain.Entities;
 using DATN_BE.Modules.Task.Domain.Enum;
 using DATN_BE.Modules.Workspaces.Domain.Entities;
@@ -18,14 +18,14 @@ using Xunit;
 
 namespace DATN_BE.Tests;
 
-public class BacklogCardTests
+public class ProductBacklogItemTests
 {
     [Fact]
     public void Validator_rejects_empty_board_id()
     {
-        var validator = new CreateBacklogCardCommandValidator();
+        var validator = new CreateProductBacklogItemCommandValidator();
 
-        var result = validator.TestValidate(new CreateBacklogCardCommand
+        var result = validator.TestValidate(new CreateProductBacklogItemCommand
         {
             BoardId = Guid.Empty,
             Title = ""
@@ -36,17 +36,17 @@ public class BacklogCardTests
     }
 
     [Fact]
-    public async Task Create_backlog_card_assigns_to_specified_scrum_board_and_first_column()
+    public async Task Create_product_backlog_item_assigns_to_specified_scrum_board_and_first_column()
     {
         await using var f = await BacklogFixture.Create();
         f.Current.UserId = f.Owner.Id;
 
-        var handler = new CreateBacklogCardCommandHandler(
+        var handler = new CreateProductBacklogItemCommandHandler(
             f.Db,
             f.Current,
             f.Auth);
 
-        var result = await handler.Handle(new CreateBacklogCardCommand
+        var result = await handler.Handle(new CreateProductBacklogItemCommand
         {
             BoardId = f.ScrumBoard.Id,
             Title = "Task in Backlog",
@@ -65,25 +65,25 @@ public class BacklogCardTests
     }
 
     [Fact]
-    public async Task Create_backlog_card_with_wrong_or_non_scrum_board_throws_not_found()
+    public async Task Create_product_backlog_item_with_wrong_or_non_scrum_board_throws_not_found()
     {
         await using var f = await BacklogFixture.Create();
         f.Current.UserId = f.Owner.Id;
 
-        var handler = new CreateBacklogCardCommandHandler(
+        var handler = new CreateProductBacklogItemCommandHandler(
             f.Db,
             f.Current,
             f.Auth);
 
         // Kanban board thay vì Scrum board
-        await Assert.ThrowsAsync<NotFoundException>(() => handler.Handle(new CreateBacklogCardCommand
+        await Assert.ThrowsAsync<NotFoundException>(() => handler.Handle(new CreateProductBacklogItemCommand
         {
             BoardId = f.KanbanBoard.Id,
             Title = "Invalid Board Task"
         }, CancellationToken.None));
 
         // Random Guid
-        await Assert.ThrowsAsync<NotFoundException>(() => handler.Handle(new CreateBacklogCardCommand
+        await Assert.ThrowsAsync<NotFoundException>(() => handler.Handle(new CreateProductBacklogItemCommand
         {
             BoardId = Guid.NewGuid(),
             Title = "Non-existent Board Task"

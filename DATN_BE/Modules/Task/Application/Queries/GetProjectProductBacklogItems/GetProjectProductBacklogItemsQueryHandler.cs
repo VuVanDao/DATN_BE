@@ -4,14 +4,14 @@ using DATN_BE.Shared.Application.Interfaces;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace DATN_BE.Modules.Task.Application.Queries.GetProjectBacklogCards
+namespace DATN_BE.Modules.Task.Application.Queries.GetProjectProductBacklogItems
 {
-    public class GetProjectBacklogCardsQueryHandler : IRequestHandler<GetProjectBacklogCardsQuery, List<CardDto>>
+    public class GetProjectProductBacklogItemsQueryHandler : IRequestHandler<GetProjectProductBacklogItemsQuery, List<CardDto>>
     {
         private readonly IApplicationDbContext _context;
         private readonly IProjectAuthorizationService _authorizationService;
 
-        public GetProjectBacklogCardsQueryHandler(
+        public GetProjectProductBacklogItemsQueryHandler(
             IApplicationDbContext context,
             IProjectAuthorizationService authorizationService)
         {
@@ -19,7 +19,7 @@ namespace DATN_BE.Modules.Task.Application.Queries.GetProjectBacklogCards
             _authorizationService = authorizationService;
         }
 
-        public async Task<List<CardDto>> Handle(GetProjectBacklogCardsQuery request, CancellationToken cancellationToken)
+        public async Task<List<CardDto>> Handle(GetProjectProductBacklogItemsQuery request, CancellationToken cancellationToken)
         {
             await _authorizationService.EnsureCanViewProjectAsync(request.ProjectId, cancellationToken);
 

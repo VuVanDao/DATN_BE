@@ -144,7 +144,7 @@ public class DemoDataSeederTests
 
         Assert.NotNull(backlog.ActiveSprint);
         Assert.NotEmpty(backlog.FutureSprints);
-        Assert.NotEmpty(backlog.BacklogCards);
+        Assert.NotEmpty(backlog.ProductBacklogItems);
         Assert.Contains(backlog.ActiveSprint!.Cards, c => c.IsBlocked);
     }
 }

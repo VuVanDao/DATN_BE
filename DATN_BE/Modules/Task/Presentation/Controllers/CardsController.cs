@@ -2,6 +2,7 @@ using DATN_BE.Modules.Security.Application.DTOs;
 using DATN_BE.Modules.Task.Application.Commands.AddCardComment;
 using DATN_BE.Modules.Task.Application.Commands.AddCardDependency;
 using DATN_BE.Modules.Task.Application.Commands.CreateCard;
+using DATN_BE.Modules.Task.Application.Commands.CreateProductBacklogItem;
 using DATN_BE.Modules.Task.Application.Commands.DeleteCard;
 using DATN_BE.Modules.Task.Application.Commands.MoveCard;
 using DATN_BE.Modules.Task.Application.Commands.RemoveCardDependency;
@@ -10,7 +11,7 @@ using DATN_BE.Modules.Task.Application.DTOs;
 using DATN_BE.Modules.Task.Application.Queries.GetCardActivities;
 using DATN_BE.Modules.Task.Application.Queries.GetCardDependencies;
 using DATN_BE.Modules.Task.Application.Queries.GetCardDetail;
-using DATN_BE.Modules.Task.Application.Queries.GetProjectBacklogCards;
+using DATN_BE.Modules.Task.Application.Queries.GetProjectProductBacklogItems;
 using DATN_BE.Modules.Task.Application.Queries.SearchCardCandidates;
 using DATN_BE.Shared.Application.Models;
 using MediatR;
@@ -103,25 +104,25 @@ namespace DATN_BE.Modules.Task.Presentation.Controllers
         }
 
         /// <summary>
-        /// Tạo Thẻ công việc mới trong Backlog hoặc Sprint của Dự án (Tự động gán vào Cột đầu tiên của Bảng Scrum)
+        /// Tạo Product Backlog Item mới trong Backlog hoặc Sprint của Dự án (Tự động gán vào Cột đầu tiên của Bảng Scrum)
         /// </summary>
         [HttpPost("backlog")]
-        public async Task<ActionResult<ApiResponse<CardDto>>> CreateBacklogCard([FromBody] DATN_BE.Modules.Task.Application.Commands.CreateBacklogCard.CreateBacklogCardCommand command)
+        public async Task<ActionResult<ApiResponse<CardDto>>> CreateProductBacklogItem([FromBody] CreateProductBacklogItemCommand command)
         {
             var result = await _mediator.Send(command);
-            return Ok(ApiResponse<CardDto>.Ok(result, "Tạo công việc trong Backlog thành công."));
+            return Ok(ApiResponse<CardDto>.Ok(result, "Tạo Product Backlog Item thành công."));
         }
 
         /// <summary>
-        /// Lấy danh sách thẻ trong kho Product Backlog của Dự án (những thẻ có SprintId == null)
+        /// Lấy danh sách Product Backlog Items của Dự án (những thẻ có SprintId == null)
         /// </summary>
         [HttpGet("project/{projectId:guid}/backlog")]
-        public async Task<ActionResult<ApiResponse<List<CardDto>>>> GetProjectBacklogCards(
+        public async Task<ActionResult<ApiResponse<List<CardDto>>>> GetProjectProductBacklogItems(
             Guid projectId,
             [FromQuery] Guid? boardId = null)
         {
-            var result = await _mediator.Send(new GetProjectBacklogCardsQuery(projectId, boardId));
-            return Ok(ApiResponse<List<CardDto>>.Ok(result, "Lấy danh sách thẻ Backlog thành công."));
+            var result = await _mediator.Send(new GetProjectProductBacklogItemsQuery(projectId, boardId));
+            return Ok(ApiResponse<List<CardDto>>.Ok(result, "Lấy danh sách Product Backlog Items thành công."));
         }
 
         /// <summary>

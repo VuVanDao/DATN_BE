@@ -12,23 +12,23 @@ using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
-namespace DATN_BE.Modules.Task.Application.Commands.CreateBacklogCard
+namespace DATN_BE.Modules.Task.Application.Commands.CreateProductBacklogItem
 {
-    public class CreateBacklogCardCommandHandler : IRequestHandler<CreateBacklogCardCommand, CardDto>
+    public class CreateProductBacklogItemCommandHandler : IRequestHandler<CreateProductBacklogItemCommand, CardDto>
     {
         private readonly IApplicationDbContext _context;
         private readonly ICurrentUserService _currentUserService;
         private readonly IProjectAuthorizationService _authorizationService;
         private readonly IHubContext<BoardHub>? _hubContext;
-        private readonly ILogger<CreateBacklogCardCommandHandler>? _logger;
+        private readonly ILogger<CreateProductBacklogItemCommandHandler>? _logger;
         private readonly IMediator? _mediator;
 
-        public CreateBacklogCardCommandHandler(
+        public CreateProductBacklogItemCommandHandler(
             IApplicationDbContext context,
             ICurrentUserService currentUserService,
             IProjectAuthorizationService authorizationService,
             IHubContext<BoardHub>? hubContext = null,
-            ILogger<CreateBacklogCardCommandHandler>? logger = null,
+            ILogger<CreateProductBacklogItemCommandHandler>? logger = null,
             IMediator? mediator = null)
         {
             _context = context;
@@ -39,7 +39,7 @@ namespace DATN_BE.Modules.Task.Application.Commands.CreateBacklogCard
             _mediator = mediator;
         }
 
-        public async Task<CardDto> Handle(CreateBacklogCardCommand request, CancellationToken cancellationToken)
+        public async Task<CardDto> Handle(CreateProductBacklogItemCommand request, CancellationToken cancellationToken)
         {
             var currentUserId = _currentUserService.UserId
                 ?? throw new UnauthorizedException("Bạn cần đăng nhập để tạo thẻ công việc.");

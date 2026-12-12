@@ -90,7 +90,7 @@ namespace DATN_BE.Modules.ProjectManagement.Application.Queries.GetProjectBacklo
             var activeSprintEntity = sprints.FirstOrDefault(s => s.Status == SprintStatus.Active);
             var futureSprintEntities = sprints.Where(s => s.Status == SprintStatus.Future).ToList();
 
-            var backlogCardDtos = ProductBacklogItems.Select(c => new CardDto
+            var productBacklogItemDtos = ProductBacklogItems.Select(c => new CardDto
             {
                 Id = c.Id,
                 Title = c.Title,
@@ -125,9 +125,9 @@ namespace DATN_BE.Modules.ProjectManagement.Application.Queries.GetProjectBacklo
                 DefaultScrumColumnId = defaultColumn?.Id,
                 ActiveSprint = activeSprintEntity != null ? MapSprintDto(activeSprintEntity) : null,
                 FutureSprints = futureSprintEntities.Select(MapSprintDto).ToList(),
-                BacklogCards = backlogCardDtos,
-                BacklogTotalCards = backlogCardDtos.Count,
-                BacklogTotalStoryPoints = backlogCardDtos.Sum(c => c.StoryPoints ?? 0)
+                ProductBacklogItems = productBacklogItemDtos,
+                ProductBacklogTotalItems = productBacklogItemDtos.Count,
+                ProductBacklogTotalStoryPoints = productBacklogItemDtos.Sum(c => c.StoryPoints ?? 0)
             };
         }
 

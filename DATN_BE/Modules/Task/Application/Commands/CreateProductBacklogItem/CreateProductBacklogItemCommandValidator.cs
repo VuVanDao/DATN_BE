@@ -1,10 +1,10 @@
 using FluentValidation;
 
-namespace DATN_BE.Modules.Task.Application.Commands.CreateBacklogCard
+namespace DATN_BE.Modules.Task.Application.Commands.CreateProductBacklogItem
 {
-    public class CreateBacklogCardCommandValidator : AbstractValidator<CreateBacklogCardCommand>
+    public class CreateProductBacklogItemCommandValidator : AbstractValidator<CreateProductBacklogItemCommand>
     {
-        public CreateBacklogCardCommandValidator()
+        public CreateProductBacklogItemCommandValidator()
         {
             RuleFor(x => x.BoardId)
                 .NotEmpty().WithMessage("Mã Bảng Scrum (BoardId) không được để trống.");
