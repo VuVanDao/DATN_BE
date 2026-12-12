@@ -47,7 +47,7 @@ namespace DATN_BE.Modules.Identity.Application.Commands.RefrehToken
             {
                 throw new BadRequestException("Refresh token đã hết hạn. Vui lòng đăng nhập lại.");
             }
-            if (!existingToken.User.IsActive || existingToken.User.IsDeleted)
+            if (existingToken.User == null || !existingToken.User.IsActive)
             {
                 throw new BadRequestException("Tài khoản của bạn hiện đang bị khóa hoặc đã bị xóa.");
             }

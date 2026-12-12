@@ -138,8 +138,15 @@ namespace DATN_BE.Shared.Infrastructure.Persistence
                 {
                     if (entry.State == EntityState.Added)
                     {
-                        baseEntity.CreatedAt = now;
-                        baseEntity.UpdatedAt = now;
+                        if (baseEntity.CreatedAt == default)
+                        {
+                            baseEntity.CreatedAt = now;
+                        }
+
+                        if (baseEntity.UpdatedAt == default)
+                        {
+                            baseEntity.UpdatedAt = baseEntity.CreatedAt;
+                        }
                     }
                     else if (entry.State == EntityState.Modified)
                     {
@@ -158,9 +165,20 @@ namespace DATN_BE.Shared.Infrastructure.Persistence
                         entityWithBase.UpdatedAt = now;
                     }
                 }
-                if(entry.Entity is Card card)
+                if (entry.Entity is Card card)
                 {
-                    if (entry.State == EntityState.Modified)
+                    if (entry.State == EntityState.Added)
+                    {
+                        if (card.IsCompleted && !card.CompletedAt.HasValue)
+                        {
+                            card.CompletedAt = now;
+                        }
+                        else if (!card.IsCompleted)
+                        {
+                            card.CompletedAt = null;
+                        }
+                    }
+                    else if (entry.State == EntityState.Modified)
                     {
                         var isCompletedProp = entry.Property(nameof(Card.IsCompleted));
                         if (isCompletedProp.IsModified)
@@ -168,12 +186,15 @@ namespace DATN_BE.Shared.Infrastructure.Persistence
                             var wasCompleted = (bool)(isCompletedProp.OriginalValue ?? false);
                             if (!wasCompleted && card.IsCompleted)
                             {
-                                card.CompletedAt = now;
+                                if (!card.CompletedAt.HasValue)
+                                {
+                                    card.CompletedAt = now;
+                                }
                             }
-                             else if (wasCompleted && !card.IsCompleted)
+                            else if (wasCompleted && !card.IsCompleted)
                             {
                                 card.CompletedAt = null;
-                            }   
+                            }
                         }
                     }
                 }

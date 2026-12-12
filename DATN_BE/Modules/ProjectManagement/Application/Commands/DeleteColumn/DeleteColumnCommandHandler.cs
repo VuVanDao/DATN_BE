@@ -37,6 +37,28 @@ public class DeleteColumnCommandHandler(
             .Where(c => c.ColumnId == column.Id && !c.IsDeleted)
             .ToListAsync(cancellationToken);
 
+        var cardIds = cards.Select(c => c.Id).ToList();
+        if (cardIds.Count > 0)
+        {
+            var cardComments = await context.CardComments
+                .Where(c => cardIds.Contains(c.CardId))
+                .ToListAsync(cancellationToken);
+
+            if (cardComments.Count > 0)
+            {
+                context.CardComments.RemoveRange(cardComments);
+            }
+
+            var dependencies = await context.CardDependencies
+                .Where(cd => cardIds.Contains(cd.BlockedCardId) || cardIds.Contains(cd.BlockingCardId))
+                .ToListAsync(cancellationToken);
+
+            if (dependencies.Count > 0)
+            {
+                context.CardDependencies.RemoveRange(dependencies);
+            }
+        }
+
         var deletedAt = DateTimeOffset.UtcNow;
         var columnTitle = column.Title;
         column.IsDeleted = true;
