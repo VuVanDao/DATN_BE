@@ -32,13 +32,12 @@ namespace DATN_BE.Modules.ProjectManagement.Application.Queries.GetProjectBacklo
                 .Include(b => b.Columns)
                 .Where(b => b.ProjectId == request.ProjectId && b.Type == BoardType.Scrum);
 
-            Board? scrumBoard = null;
+            Board? scrumBoard;
             if (request.BoardId.HasValue)
             {
                 scrumBoard = await scrumBoardQuery.FirstOrDefaultAsync(b => b.Id == request.BoardId.Value, cancellationToken);
             }
-
-            if (scrumBoard == null)
+            else
             {
                 scrumBoard = await scrumBoardQuery.OrderBy(b => b.CreatedAt).FirstOrDefaultAsync(cancellationToken);
             }
@@ -69,7 +68,7 @@ namespace DATN_BE.Modules.ProjectManagement.Application.Queries.GetProjectBacklo
                     .ToListAsync(cancellationToken);
             }
 
-            // 3. Lấy các Cards thuộc Backlog của Bảng Scrum này (c.Column.BoardId == scrumBoard.Id và SprintId == null)
+            // 3. Lấy các Product Backlog Item của Bảng Scrum này (c.Column.BoardId == scrumBoard.Id và SprintId == null)
             var backlogCards = new List<DATN_BE.Modules.Task.Domain.Entities.Card>();
             if (scrumBoard != null)
             {
@@ -87,55 +86,7 @@ namespace DATN_BE.Modules.ProjectManagement.Application.Queries.GetProjectBacklo
                     .ToListAsync(cancellationToken);
             }
 
-            SprintDto MapSprintDto(Sprint s)
-            {
-                var cardDtos = s.Cards
-                    .OrderBy(c => c.Position)
-                    .Select(c => new CardDto
-                    {
-                        Id = c.Id,
-                        Title = c.Title,
-                        Description = c.Description,
-                        Position = c.Position,
-                        CoverUrl = c.CoverUrl,
-                        Type = c.Type,
-                        Priority = c.Priority,
-                        StoryPoints = c.StoryPoints,
-                        StartDate = c.StartDate,
-                        DueDate = c.DueDate,
-                        IsCompleted = c.IsCompleted,
-                        ColumnId = c.ColumnId,
-                        AssigneeId = c.AssigneeId,
-                        AssigneeName = c.Assignee?.Username,
-                        AssigneeAvatarUrl = c.Assignee?.AvatarUrl,
-                        ReporterId = c.ReporterId,
-                        ReporterName = c.Reporter?.Username ?? string.Empty,
-                        ReporterAvatarUrl = c.Reporter?.AvatarUrl,
-                        SprintId = c.SprintId,
-                        CreatedAt = c.CreatedAt,
-                        CommentsCount = c.Comments.Count,
-                        IsBlocked = c.BlockedByDependencies.Any(d => d.BlockingCard != null && !((d.BlockingCard.Column != null && d.BlockingCard.Column.IsDoneColumn) || d.BlockingCard.IsCompleted)),
-                        BlockedByCount = c.BlockedByDependencies.Count(d => d.BlockingCard != null && !((d.BlockingCard.Column != null && d.BlockingCard.Column.IsDoneColumn) || d.BlockingCard.IsCompleted))
-                    }).ToList();
 
-                return new SprintDto
-                {
-                    Id = s.Id,
-                    ProjectId = s.ProjectId,
-                    BoardId = s.BoardId,
-                    Name = s.Name,
-                    Goal = s.Goal,
-                    StartDate = s.StartDate,
-                    EndDate = s.EndDate,
-                    Status = s.Status,
-                    CreatedAt = s.CreatedAt,
-                    TotalCards = s.Cards.Count,
-                    CompletedCards = s.Cards.Count(c => c.Column != null && c.Column.IsDoneColumn),
-                    TotalStoryPoints = s.Cards.Sum(c => c.StoryPoints ?? 0),
-                    CompletedStoryPoints = s.Cards.Where(c => c.Column != null && c.Column.IsDoneColumn).Sum(c => c.StoryPoints ?? 0),
-                    Cards = cardDtos
-                };
-            }
 
             var activeSprintEntity = sprints.FirstOrDefault(s => s.Status == SprintStatus.Active);
             var futureSprintEntities = sprints.Where(s => s.Status == SprintStatus.Future).ToList();
@@ -180,5 +131,56 @@ namespace DATN_BE.Modules.ProjectManagement.Application.Queries.GetProjectBacklo
                 BacklogTotalStoryPoints = backlogCardDtos.Sum(c => c.StoryPoints ?? 0)
             };
         }
+
+        private SprintDto MapSprintDto(Sprint s)
+            {
+                var cardDtos = s.Cards
+                    .OrderBy(c => c.Position)
+                    .Select(c => new CardDto
+                    {
+                        Id = c.Id,
+                        Title = c.Title,
+                        Description = c.Description,
+                        Position = c.Position,
+                        CoverUrl = c.CoverUrl,
+                        Type = c.Type,
+                        Priority = c.Priority,
+                        StoryPoints = c.StoryPoints,
+                        StartDate = c.StartDate,
+                        DueDate = c.DueDate,
+                        IsCompleted = c.IsCompleted,
+                        ColumnId = c.ColumnId,
+                        AssigneeId = c.AssigneeId,
+                        AssigneeName = c.Assignee?.Username,
+                        AssigneeAvatarUrl = c.Assignee?.AvatarUrl,
+                        ReporterId = c.ReporterId,
+                        ReporterName = c.Reporter?.Username ?? string.Empty,
+                        ReporterAvatarUrl = c.Reporter?.AvatarUrl,
+                        SprintId = c.SprintId,
+                        CreatedAt = c.CreatedAt,
+                        CommentsCount = c.Comments.Count,
+                        IsBlocked = c.BlockedByDependencies.Any(d => d.BlockingCard != null && !((d.BlockingCard.Column != null && d.BlockingCard.Column.IsDoneColumn) || d.BlockingCard.IsCompleted)),
+                        BlockedByCount = c.BlockedByDependencies.Count(d => d.BlockingCard != null && !((d.BlockingCard.Column != null && d.BlockingCard.Column.IsDoneColumn) || d.BlockingCard.IsCompleted))
+                    }).ToList();
+
+                return new SprintDto
+                {
+                    Id = s.Id,
+                    ProjectId = s.ProjectId,
+                    BoardId = s.BoardId,
+                    Name = s.Name,
+                    Goal = s.Goal,
+                    StartDate = s.StartDate,
+                    EndDate = s.EndDate,
+                    Status = s.Status,
+                    CreatedAt = s.CreatedAt,
+                    TotalCards = s.Cards.Count,
+                    CompletedCards = s.Cards.Count(c => (c.Column != null && c.Column.IsDoneColumn) || c.IsCompleted),
+                    TotalStoryPoints = s.Cards.Sum(c => c.StoryPoints ?? 0),
+                    CompletedStoryPoints = s.Cards.Where(c => (c.Column != null && c.Column.IsDoneColumn) || c.IsCompleted).Sum(c => c.StoryPoints ?? 0),
+                    Cards = cardDtos
+                };
+            }
     }
+    
 }
