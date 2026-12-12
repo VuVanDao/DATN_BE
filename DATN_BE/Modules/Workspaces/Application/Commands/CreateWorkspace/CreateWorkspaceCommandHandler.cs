@@ -21,7 +21,7 @@ namespace DATN_BE.Modules.Workspaces.Application.Commands.CreateWorkspace
         public async Task<WorkspaceDto> Handle(CreateWorkspaceCommand request, CancellationToken cancellationToken)
         {
             var currentUserId = _currentUserService.UserId ?? throw new UnauthorizedException("Bạn cần đăng nhập để tạo Workspace.");
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == currentUserId && !u.IsDeleted, cancellationToken) ?? throw new NotFoundException("Người dùng không tồn tại");
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == currentUserId, cancellationToken) ?? throw new NotFoundException("Người dùng không tồn tại");
 
             // 1. Tự động sinh Slug và xử lý chống trùng Slug
             var baseSlug = SlugHelper.GenerateSlug(request.Name);
@@ -82,7 +82,7 @@ namespace DATN_BE.Modules.Workspaces.Application.Commands.CreateWorkspace
                 OwnerName = user.Username,
                 MembersCount = 1,
                 ProjectsCount = 0,
-                CurrentUserRole = OwnerRole != null? OwnerRole.Name : RoleConstants.WorkspaceOwner,
+                CurrentUserRole = OwnerRole.Name,
                 CreatedAt = workspace.CreatedAt
             };
         }

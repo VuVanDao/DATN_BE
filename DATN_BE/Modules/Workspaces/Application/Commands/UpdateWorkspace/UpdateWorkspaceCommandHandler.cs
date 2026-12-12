@@ -45,8 +45,7 @@ namespace DATN_BE.Modules.Workspaces.Application.Commands.UpdateWorkspace
                     OwnerId = w.OwnerId,
                     OwnerName = w.Owner.Username ?? string.Empty,
                     CreatedAt = w.CreatedAt,
-                    CurrentUserRole = w.OwnerId == currUserId ? RoleConstants.WorkspaceOwner :
-                        w.Members.Where(m => m.UserId == currUserId).Select(m => m.Role.Name).FirstOrDefault(),
+                    CurrentUserRole = RoleConstants.WorkspaceOwner,
                     MembersCount = w.Members.Count,
                     MemberPreview = w.Members.OrderBy(m => m.JoinAt).ThenBy(m => m.UserId).Take(4)
                         .Select(m => new ProjectMemberAvatarDto

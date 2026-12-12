@@ -67,7 +67,6 @@ namespace DATN_BE.Modules.Task.Application.Commands.UpdateCard
             {
                 var unfinishedBlockers = targetCard.BlockedByDependencies
                     .Where(d => d.BlockingCard != null
-                             && !d.BlockingCard.IsDeleted
                              && !((d.BlockingCard.Column != null && d.BlockingCard.Column.IsDoneColumn) || d.BlockingCard.IsCompleted))
                     .Select(d => d.BlockingCard.Title)
                     .ToList();
@@ -295,8 +294,8 @@ namespace DATN_BE.Modules.Task.Application.Commands.UpdateCard
                 SprintId = targetCard.SprintId,
                 CreatedAt = targetCard.CreatedAt,
                 CommentsCount = targetCard.Comments.Count,
-                IsBlocked = targetCard.BlockedByDependencies.Any(d => d.BlockingCard != null && !d.BlockingCard.IsDeleted && !((d.BlockingCard.Column != null && d.BlockingCard.Column.IsDoneColumn) || d.BlockingCard.IsCompleted)),
-                BlockedByCount = targetCard.BlockedByDependencies.Count(d => d.BlockingCard != null && !d.BlockingCard.IsDeleted && !((d.BlockingCard.Column != null && d.BlockingCard.Column.IsDoneColumn) || d.BlockingCard.IsCompleted))
+                IsBlocked = targetCard.BlockedByDependencies.Any(d => d.BlockingCard != null && !((d.BlockingCard.Column != null && d.BlockingCard.Column.IsDoneColumn) || d.BlockingCard.IsCompleted)),
+                BlockedByCount = targetCard.BlockedByDependencies.Count(d => d.BlockingCard != null && !((d.BlockingCard.Column != null && d.BlockingCard.Column.IsDoneColumn) || d.BlockingCard.IsCompleted))
             };
 
             if (_hubContext != null && targetCard.Column?.Board != null)

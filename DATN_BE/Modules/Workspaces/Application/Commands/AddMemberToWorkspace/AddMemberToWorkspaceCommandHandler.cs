@@ -35,7 +35,7 @@ namespace DATN_BE.Modules.Workspaces.Application.Commands.AddWorkspaceMember
 
             // 1. check workspace exist
             var workspace = await _context.Workspaces.Include(w => w.Members).Include(w => w.Owner)
-                .FirstOrDefaultAsync(w => w.Id == request.WorkspaceId && !w.IsDeleted, cancellationToken)
+                .FirstOrDefaultAsync(w => w.Id == request.WorkspaceId, cancellationToken)
                 ?? throw new NotFoundException("Workspace này không tồn tại");
 
             // 2. check role user who act add must be WorkspaceOwner

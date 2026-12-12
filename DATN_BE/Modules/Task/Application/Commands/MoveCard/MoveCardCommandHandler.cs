@@ -53,7 +53,6 @@ namespace DATN_BE.Modules.Task.Application.Commands.MoveCard
             {
                 var unfinishedBlockers = targetCard.BlockedByDependencies
                     .Where(d => d.BlockingCard != null
-                             && !d.BlockingCard.IsDeleted
                              && !((d.BlockingCard.Column != null && d.BlockingCard.Column.IsDoneColumn) || d.BlockingCard.IsCompleted))
                     .Select(d => d.BlockingCard.Title)
                     .ToList();

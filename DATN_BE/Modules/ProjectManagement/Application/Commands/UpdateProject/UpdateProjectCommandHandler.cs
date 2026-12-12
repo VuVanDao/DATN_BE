@@ -71,7 +71,7 @@ namespace DATN_BE.Modules.ProjectManagement.Application.Commands.UpdateProject
                     CreatedByName = p.CreatedBy.Username,
                     BoardsCount = p.Boards.Count,
                     MembersCount = p.ProjectMembers.Count,
-                    SprintCount = p.Sprints.Count(s => !s.IsDeleted && s.Status != SprintStatus.Closed),
+                    SprintCount = p.Sprints.Count(s => s.Status != SprintStatus.Closed),
                     CardCount = _context.Cards.Count(card => card.Column.Board.ProjectId == p.Id),
                     CreatedAt = p.CreatedAt
                 })

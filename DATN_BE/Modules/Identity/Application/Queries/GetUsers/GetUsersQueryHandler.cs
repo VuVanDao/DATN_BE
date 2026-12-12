@@ -1,8 +1,6 @@
 using DATN_BE.Modules.Identity.Application.DTOs;
-using DATN_BE.Modules.Identity.Domain.Entities;
 using DATN_BE.Shared.Application.Interfaces;
 using DATN_BE.Shared.Application.Models;
-using DATN_BE.Shared.Domain.Constants;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,7 +18,6 @@ namespace DATN_BE.Modules.Identity.Application.Queries.GetUsers
         public async Task<PagedResult<UserManagementDto>> Handle(GetUsersQuery request, CancellationToken cancellationToken)
         {
             var query = _context.Users
-                .Include(u => u.Role)
                 .AsNoTracking();
 
             // 1. Tìm kiếm theo Email hoặc Username
@@ -57,7 +54,7 @@ namespace DATN_BE.Modules.Identity.Application.Queries.GetUsers
                     IsActive = u.IsActive,
                     IsDeleted = u.IsDeleted,
                     CreatedAt = u.CreatedAt,
-                    Role = u.Role != null ? u.Role.Name : RoleConstants.User
+                    Role = u.Role.Name
                 }).ToListAsync(cancellationToken);
 
             return new PagedResult<UserManagementDto>(users, totalCount, pageIndex, pageSize);

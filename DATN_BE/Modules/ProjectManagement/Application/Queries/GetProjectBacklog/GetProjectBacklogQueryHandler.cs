@@ -114,8 +114,8 @@ namespace DATN_BE.Modules.ProjectManagement.Application.Queries.GetProjectBacklo
                         SprintId = c.SprintId,
                         CreatedAt = c.CreatedAt,
                         CommentsCount = c.Comments.Count,
-                        IsBlocked = c.BlockedByDependencies.Any(d => d.BlockingCard != null && !d.BlockingCard.IsDeleted && !((d.BlockingCard.Column != null && d.BlockingCard.Column.IsDoneColumn) || d.BlockingCard.IsCompleted)),
-                        BlockedByCount = c.BlockedByDependencies.Count(d => d.BlockingCard != null && !d.BlockingCard.IsDeleted && !((d.BlockingCard.Column != null && d.BlockingCard.Column.IsDoneColumn) || d.BlockingCard.IsCompleted))
+                        IsBlocked = c.BlockedByDependencies.Any(d => d.BlockingCard != null && !((d.BlockingCard.Column != null && d.BlockingCard.Column.IsDoneColumn) || d.BlockingCard.IsCompleted)),
+                        BlockedByCount = c.BlockedByDependencies.Count(d => d.BlockingCard != null && !((d.BlockingCard.Column != null && d.BlockingCard.Column.IsDoneColumn) || d.BlockingCard.IsCompleted))
                     }).ToList();
 
                 return new SprintDto
@@ -163,8 +163,8 @@ namespace DATN_BE.Modules.ProjectManagement.Application.Queries.GetProjectBacklo
                 SprintId = c.SprintId,
                 CreatedAt = c.CreatedAt,
                 CommentsCount = c.Comments.Count,
-                IsBlocked = c.BlockedByDependencies.Any(d => d.BlockingCard != null && !d.BlockingCard.IsDeleted && !((d.BlockingCard.Column != null && d.BlockingCard.Column.IsDoneColumn) || d.BlockingCard.IsCompleted)),
-                BlockedByCount = c.BlockedByDependencies.Count(d => d.BlockingCard != null && !d.BlockingCard.IsDeleted && !((d.BlockingCard.Column != null && d.BlockingCard.Column.IsDoneColumn) || d.BlockingCard.IsCompleted))
+                IsBlocked = c.BlockedByDependencies.Any(d => d.BlockingCard != null && !((d.BlockingCard.Column != null && d.BlockingCard.Column.IsDoneColumn) || d.BlockingCard.IsCompleted)),
+                BlockedByCount = c.BlockedByDependencies.Count(d => d.BlockingCard != null && !((d.BlockingCard.Column != null && d.BlockingCard.Column.IsDoneColumn) || d.BlockingCard.IsCompleted))
             }).ToList();
 
             return new ProjectBacklogDto

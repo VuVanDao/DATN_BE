@@ -22,13 +22,13 @@ namespace DATN_BE.Modules.Identity.Application.Commands.RegisterUser
         public async Task<AuthResponseDto> Handle(RegisterUserCommand request, CancellationToken cancellationToken)
         {
             // 1. Kiểm tra Email đã tồn tại chưa
-            var emailExists = await _context.Users.AnyAsync(u => u.Email.ToLower() == request.Email.ToLower() && !u.IsDeleted, cancellationToken);
+            var emailExists = await _context.Users.AnyAsync(u => u.Email.ToLower() == request.Email.ToLower(), cancellationToken);
             if(emailExists)
             {
                 throw new BadRequestException("Địa chỉ email này đã tồn tại");
             }
             // 2. Kiểm tra Username đã tồn tại chưa
-            var usernameExists = await _context.Users.AnyAsync(u => u.Username.ToLower() == request.Username.ToLower() && !u.IsDeleted, cancellationToken);
+            var usernameExists = await _context.Users.AnyAsync(u => u.Username.ToLower() == request.Username.ToLower(), cancellationToken);
             if(usernameExists)
             {
                 throw new BadRequestException($"Username {request.Username} này đã tồn tại");
@@ -38,19 +38,8 @@ namespace DATN_BE.Modules.Identity.Application.Commands.RegisterUser
 
             // 4. Lấy vai trò mặc định "User"
             var defaultRole = await _context.Roles
-                .FirstOrDefaultAsync(r => r.Name == RoleConstants.User, cancellationToken);
-            if (defaultRole == null)
-            {
-                defaultRole = new Role
-                {
-                    Name = RoleConstants.User,
-                    Scope = Domain.Enum.RoleScope.Global,
-                    Description = "Người dùng hệ thống",
-                    IsSystemRole = true
-                };
-                _context.Roles.Add(defaultRole);
-                await _context.SaveChangesAsync(cancellationToken);
-            }
+                .FirstOrDefaultAsync(r => r.Name == RoleConstants.User, cancellationToken)
+                ?? throw new NotFoundException($"Không tìm thấy vai trò '{RoleConstants.User}' trong hệ thống.");
 
             // 5. Khởi tạo Entity User
             var user = new User

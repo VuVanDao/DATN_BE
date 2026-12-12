@@ -203,8 +203,8 @@ namespace DATN_BE.Modules.ProjectManagement.Application.Queries.GetBoardDetail
                                 SprintId = card.SprintId,
                                 CreatedAt = card.CreatedAt,
                                 CommentsCount = card.Comments.Count,
-                                IsBlocked = card.BlockedByDependencies.Any(d => d.BlockingCard != null && !d.BlockingCard.IsDeleted && !((d.BlockingCard.Column != null && d.BlockingCard.Column.IsDoneColumn) || d.BlockingCard.IsCompleted)),
-                                BlockedByCount = card.BlockedByDependencies.Count(d => d.BlockingCard != null && !d.BlockingCard.IsDeleted && !((d.BlockingCard.Column != null && d.BlockingCard.Column.IsDoneColumn) || d.BlockingCard.IsCompleted))
+                                IsBlocked = card.BlockedByDependencies.Any(d => d.BlockingCard != null && !((d.BlockingCard.Column != null && d.BlockingCard.Column.IsDoneColumn) || d.BlockingCard.IsCompleted)),
+                                BlockedByCount = card.BlockedByDependencies.Count(d => d.BlockingCard != null && !((d.BlockingCard.Column != null && d.BlockingCard.Column.IsDoneColumn) || d.BlockingCard.IsCompleted))
                             }).ToList()
                         };
                     }).ToList()

@@ -34,7 +34,6 @@ namespace DATN_BE.Modules.Task.Application.Commands.RemoveCardDependency
         {
             var dependency = await _context.CardDependencies
                 .Include(cd => cd.BlockedCard).ThenInclude(c => c.Column).ThenInclude(col => col.Board)
-                .Include(cd => cd.BlockingCard).ThenInclude(c => c.Column)
                 .FirstOrDefaultAsync(cd => cd.Id == request.DependencyId, cancellationToken)
                 ?? throw new NotFoundException("Quan hệ phụ thuộc không tồn tại.");
 
@@ -44,7 +43,6 @@ namespace DATN_BE.Modules.Task.Application.Commands.RemoveCardDependency
             var boardId = dependency.BlockedCard.Column.BoardId;
             var blockedCardId = dependency.BlockedCardId;
             var blockingCardId = dependency.BlockingCardId;
-            var otherBoardId = dependency.BlockingCard.Column?.BoardId;
 
             _context.CardDependencies.Remove(dependency);
             await _context.SaveChangesAsync(cancellationToken);
@@ -65,13 +63,6 @@ namespace DATN_BE.Modules.Task.Application.Commands.RemoveCardDependency
                     await _hubContext.Clients
                         .Group(BoardHub.GroupName(boardId))
                         .SendAsync(BoardHub.CardDependencyRemoved, message, CancellationToken.None);
-
-                    if (otherBoardId.HasValue && otherBoardId.Value != boardId)
-                    {
-                        await _hubContext.Clients
-                            .Group(BoardHub.GroupName(otherBoardId.Value))
-                            .SendAsync(BoardHub.CardDependencyRemoved, message, CancellationToken.None);
-                    }
                 }
                 catch (Exception exception)
                 {

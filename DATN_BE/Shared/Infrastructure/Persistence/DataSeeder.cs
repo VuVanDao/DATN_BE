@@ -55,17 +55,6 @@ namespace DATN_BE.Shared.Infrastructure.Persistence
                     await context.Users.AddAsync(systemAdminAccount);
                     await context.SaveChangesAsync();
                 }
-                else
-                {
-                    // Nếu tài khoản Admin đã có nhưng mật khẩu đang là plaintext chưa hash BCrypt
-                    if (!existingAdmin.PasswordHash.StartsWith("$2"))
-                    {
-                        existingAdmin.PasswordHash = BCrypt.Net.BCrypt.HashPassword("Dao11082004@");
-                        existingAdmin.RoleId = adminRole.Id;
-                        existingAdmin.IsActive = true;
-                        await context.SaveChangesAsync();
-                    }
-                }
             }
         }
     }

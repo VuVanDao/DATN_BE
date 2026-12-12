@@ -1,7 +1,6 @@
 ﻿using DATN_BE.Modules.Identity.Application.DTOs;
 using DATN_BE.Shared.Application.Exceptions;
 using DATN_BE.Shared.Application.Interfaces;
-using DATN_BE.Shared.Domain.Constants;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -32,7 +31,7 @@ namespace DATN_BE.Modules.Identity.Application.Queries.GetProfile
                 Bio = user.Bio,
                 IsActive = user.IsActive,
                 CreatedAt = user.CreatedAt,
-                Role = user.Role?.Name ?? RoleConstants.User
+                Role = user.Role.Name
             };
         }
     }

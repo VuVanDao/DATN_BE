@@ -221,22 +221,19 @@ namespace DATN_BE.Modules.ProjectManagement.Application.Queries.GetProjectProduc
                         s.CreatedAt,
                     })
                     .ToListAsync(cancellationToken);
-                if (snapshots.Count > 0)
+                var closedAt = snapshots.Count > 0 ? snapshots.Max(s => s.CreatedAt) : sprintEndDate;
+                var items = snapshots.Select(s => new ProductivityTaskItem
                 {
-                    var closedAt = snapshots.Max(s => s.CreatedAt);
-                    var items = snapshots.Select(s => new ProductivityTaskItem
-                    {
-                        AssigneeId = s.AssigneeId,
-                        IsCompleted = s.WasCompleted,
-                        EffectiveDeadline = s.DueDate ?? sprintEndDate,
-                        CompletedAt = s.CompletedAt,
-                        Weight = ProductivityCalculator.ResolveWeight(s.StoryPoints, s.Priority),
-                        StoryPoints = s.StoryPoints ?? 0,
-                        IsCarriedOver = s.IsCarriedOver,
-                        LockedOnTimeResult = s.WasOnTime
-                    }).ToList();
-                    return (items, "Snapshot", closedAt);
-                }
+                    AssigneeId = s.AssigneeId,
+                    IsCompleted = s.WasCompleted,
+                    EffectiveDeadline = s.DueDate ?? sprintEndDate,
+                    CompletedAt = s.CompletedAt,
+                    Weight = ProductivityCalculator.ResolveWeight(s.StoryPoints, s.Priority),
+                    StoryPoints = s.StoryPoints ?? 0,
+                    IsCarriedOver = s.IsCarriedOver,
+                    LockedOnTimeResult = s.WasOnTime
+                }).ToList();
+                return (items, "Snapshot", closedAt);
             }
 
             // Sprint đang Active/Future 

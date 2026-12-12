@@ -92,9 +92,7 @@ namespace DATN_BE.Modules.Task.Presentation.BackgroundJob
                             && c.DueDate.Value >= dbQueryStartTime
                             && c.DueDate.Value <= dbQueryEndTime
                             && c.Column != null
-                            && !c.Column.IsDoneColumn
-                            && !c.Column.IsDeleted
-                            && !c.Column.Board.IsDeleted)
+                            && !c.Column.IsDoneColumn)
                 .Select(c => new
                 {
                     CardId = c.Id,

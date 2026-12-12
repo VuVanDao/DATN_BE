@@ -72,18 +72,10 @@ namespace DATN_BE.Modules.ProjectManagement.Application.Commands.StartSprint
             {
                 sprint.StartDate = request.StartDate.Value;
             }
-            else if (sprint.StartDate == default)
-            {
-                sprint.StartDate = DateTimeOffset.UtcNow;
-            }
 
             if (request.EndDate.HasValue)
             {
                 sprint.EndDate = request.EndDate.Value;
-            }
-            else if (sprint.EndDate == default)
-            {
-                sprint.EndDate = sprint.StartDate.AddDays(14);
             }
 
             if (!string.IsNullOrWhiteSpace(request.Goal))

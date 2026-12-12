@@ -131,13 +131,6 @@ namespace DATN_BE.Modules.Task.Application.Commands.AddCardDependency
                     await _hubContext.Clients
                         .Group(BoardHub.GroupName(blockedCard.Column.BoardId))
                         .SendAsync(BoardHub.CardDependencyAdded, message, CancellationToken.None);
-
-                    if (blockingCard.Column.BoardId != blockedCard.Column.BoardId)
-                    {
-                        await _hubContext.Clients
-                            .Group(BoardHub.GroupName(blockingCard.Column.BoardId))
-                            .SendAsync(BoardHub.CardDependencyAdded, message, CancellationToken.None);
-                    }
                 }
                 catch (Exception exception)
                 {

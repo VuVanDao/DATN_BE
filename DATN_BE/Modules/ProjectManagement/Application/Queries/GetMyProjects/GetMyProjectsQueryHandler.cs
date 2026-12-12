@@ -60,7 +60,7 @@ namespace DATN_BE.Modules.ProjectManagement.Application.Queries.GetMyProjects
                             .FirstOrDefault() ?? string.Empty,
                         BoardsCount = project.Boards.Count,
                         MembersCount = project.ProjectMembers.Count,
-                        SprintCount = project.Sprints.Count(s => !s.IsDeleted && s.Status != SprintStatus.Closed),
+                        SprintCount = project.Sprints.Count(s => s.Status != SprintStatus.Closed),
                         CreatedAt = project.CreatedAt,
                         IsMember = true
                     }

@@ -70,7 +70,7 @@ namespace DATN_BE.Modules.ProjectManagement.Application.Queries.GetProjectDetail
                     CreatedByName = project.CreatedBy.Username,
                     BoardsCount = project.Boards.Count,
                     MembersCount = project.ProjectMembers.Count,
-                    SprintCount = project.Sprints.Count(s => !s.IsDeleted && s.Status != SprintStatus.Closed),
+                    SprintCount = project.Sprints.Count(s => s.Status != SprintStatus.Closed),
                     CardCount = cardBelongToProject,
                     CreatedAt = project.CreatedAt,
                 })

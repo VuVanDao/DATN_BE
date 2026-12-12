@@ -44,7 +44,7 @@ public class UpdateColumnCommandHandler(
             {
                 var containCardsBlockedByAnotherCard = column.Cards
                     .Any(c => c.BlockedByDependencies
-                                .Any(bd => bd.BlockingCard != null && !bd.BlockingCard.IsDeleted && !((bd.BlockingCard.Column != null && bd.BlockingCard.Column.IsDoneColumn) || bd.BlockingCard.IsCompleted)));
+                                .Any(bd => bd.BlockingCard != null && !((bd.BlockingCard.Column != null && bd.BlockingCard.Column.IsDoneColumn) || bd.BlockingCard.IsCompleted)));
                 if (containCardsBlockedByAnotherCard == true)
                 {
                     throw new BadRequestException("Không thể chuyển cột này thành cột hoàn thành vì có thẻ bị chặn bởi thẻ khác.");
