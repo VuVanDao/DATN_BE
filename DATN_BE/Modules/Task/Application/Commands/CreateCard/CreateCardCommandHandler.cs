@@ -101,7 +101,8 @@ namespace DATN_BE.Modules.Task.Application.Commands.CreateCard
                 DueDate = request.DueDate,
                 StoryPoints = request.StoryPoints,
                 SprintId = finalSprintId,
-                IsCompleted = targetColumn.IsDoneColumn
+                IsCompleted = targetColumn.IsDoneColumn,
+                CompletedAt = targetColumn.IsDoneColumn ? DateTimeOffset.UtcNow : null
             };
             _context.Cards.Add(newCard);
             await _context.SaveChangesAsync(cancellationToken);

@@ -60,7 +60,6 @@ namespace DATN_BE.Modules.ProjectManagement.Application.Services
             int completedLate = 0;
             int completedWithDeadline = 0;
             int overdueUnfinished = 0;
-            int missedDeadlineOrSprintUnfinished = 0;
             int carryOverTasks = 0;
 
             int totalWeight = 0;
@@ -105,16 +104,12 @@ namespace DATN_BE.Modules.ProjectManagement.Application.Services
                     {
                         overdueUnfinished++;
                     }
-                    if (isOverdue || task.IsCarriedOver)
-                    {
-                        missedDeadlineOrSprintUnfinished++;
-                    }
                 }
             }
             var totalAssigned = tasks.Count;
             var completionRate = Math.Round((double)completedTasks / totalAssigned * 100, 2);
 
-            var onTimeDenominator = completedWithDeadline + missedDeadlineOrSprintUnfinished;
+            var onTimeDenominator = completedWithDeadline + overdueUnfinished;
             double? onTimeRate = onTimeDenominator > 0
                ? Math.Round((double)completedOnTime / onTimeDenominator * 100, 2)
                : null;
