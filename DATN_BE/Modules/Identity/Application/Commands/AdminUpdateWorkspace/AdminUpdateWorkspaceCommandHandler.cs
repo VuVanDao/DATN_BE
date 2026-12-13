@@ -46,13 +46,10 @@ namespace DATN_BE.Modules.Identity.Application.Commands.AdminUpdateWorkspace
                     newSlug = $"{baseSlug}-{SlugHelper.GenerateShortCode(6)}";
                 }
 
-                workspace.Name = normalizedName;
                 workspace.Slug = newSlug;
             }
-            else
-            {
-                workspace.Name = normalizedName;
-            }
+
+            workspace.Name = normalizedName;
 
             workspace.Description = string.IsNullOrWhiteSpace(request.Description)
                 ? null
