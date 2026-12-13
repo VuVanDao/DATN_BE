@@ -44,14 +44,12 @@ namespace DATN_BE.Modules.Identity.Application.Commands.AdminTransferWorkspaceOw
                 .FirstOrDefaultAsync(r => r.Scope == RoleScope.Workspace && r.Name == RoleConstants.WorkspaceMember, cancellationToken)
                 ?? throw new NotFoundException("Không tìm thấy vai trò WorkspaceMember.");
 
-            // Hạ quyền chủ sở hữu cũ xuống WorkspaceMember (nếu còn nằm trong bảng WorkspaceMembers)
             var oldOwnerMembership = workspace.Members.FirstOrDefault(m => m.UserId == workspace.OwnerId);
             if (oldOwnerMembership != null)
             {
                 oldOwnerMembership.RoleId = memberRole.Id;
             }
 
-            // Nâng quyền thành viên mới lên WorkspaceOwner và cập nhật OwnerId
             newOwnerMembership.RoleId = ownerRole.Id;
             workspace.OwnerId = newOwner.Id;
 
