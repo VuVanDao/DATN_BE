@@ -1,12 +1,18 @@
 using DATN_BE.Modules.Identity.Application.Commands.AdminCreateUser;
 using DATN_BE.Modules.Identity.Application.Commands.AdminDeleteUser;
+using DATN_BE.Modules.Identity.Application.Commands.AdminDeleteWorkspace;
+using DATN_BE.Modules.Identity.Application.Commands.AdminRestoreWorkspace;
+using DATN_BE.Modules.Identity.Application.Commands.AdminTransferWorkspaceOwner;
 using DATN_BE.Modules.Identity.Application.Commands.AdminUpdateUser;
+using DATN_BE.Modules.Identity.Application.Commands.AdminUpdateWorkspace;
 using DATN_BE.Modules.Identity.Application.Commands.AssignUserRoles;
 using DATN_BE.Modules.Identity.Application.Commands.RevokeUserSessions;
 using DATN_BE.Modules.Identity.Application.Commands.UpdateUserStatus;
 using DATN_BE.Modules.Identity.Application.DTOs;
+using DATN_BE.Modules.Identity.Application.Queries.GetAdminBoardInspect;
 using DATN_BE.Modules.Identity.Application.Queries.GetAdminLoginHistories;
 using DATN_BE.Modules.Identity.Application.Queries.GetAdminOverview;
+using DATN_BE.Modules.Identity.Application.Queries.GetAdminWorkspaceDetail;
 using DATN_BE.Modules.Identity.Application.Queries.GetAdminWorkspaces;
 using DATN_BE.Modules.Identity.Application.Queries.GetRoles;
 using DATN_BE.Modules.Identity.Application.Queries.GetUsers;
@@ -138,13 +144,75 @@ namespace DATN_BE.Modules.Identity.Presentation.Controllers
         }
 
         /// <summary>
-        /// [Admin] Danh sách tất cả không gian làm việc trên toàn nền tảng (chỉ giám sát tổng quan)
+        /// [Admin] Danh sách tất cả không gian làm việc trên toàn nền tảng (hỗ trợ lọc đang hoạt động / đã xóa mềm)
         /// </summary>
         [HttpGet("workspaces")]
         public async Task<ActionResult<ApiResponse<PagedResult<AdminWorkspaceDto>>>> GetWorkspaces([FromQuery] GetAdminWorkspacesQuery query)
         {
             var result = await _mediator.Send(query);
             return Ok(ApiResponse<PagedResult<AdminWorkspaceDto>>.Ok(result, "Lấy danh sách không gian làm việc thành công."));
+        }
+
+        /// <summary>
+        /// [Admin] Xem chi tiết một không gian làm việc (Owner, Thành viên, Dự án, Bảng)
+        /// </summary>
+        [HttpGet("workspaces/{id:guid}")]
+        public async Task<ActionResult<ApiResponse<AdminWorkspaceDetailDto>>> GetWorkspaceDetail(Guid id)
+        {
+            var result = await _mediator.Send(new GetAdminWorkspaceDetailQuery(id));
+            return Ok(ApiResponse<AdminWorkspaceDetailDto>.Ok(result, "Lấy chi tiết không gian làm việc thành công."));
+        }
+
+        /// <summary>
+        /// [Admin] Kiểm tra chỉ-đọc chi tiết một Bảng (Columns và Cards bên trong)
+        /// </summary>
+        [HttpGet("boards/{boardId:guid}")]
+        public async Task<ActionResult<ApiResponse<AdminBoardInspectDto>>> InspectBoard(Guid boardId)
+        {
+            var result = await _mediator.Send(new GetAdminBoardInspectQuery(boardId));
+            return Ok(ApiResponse<AdminBoardInspectDto>.Ok(result, "Lấy dữ liệu kiểm tra bảng thành công."));
+        }
+
+        /// <summary>
+        /// [Admin] Chỉnh sửa tên và mô tả của không gian làm việc
+        /// </summary>
+        [HttpPut("workspaces/{id:guid}")]
+        public async Task<ActionResult<ApiResponse<AdminWorkspaceDto>>> UpdateWorkspace(Guid id, [FromBody] AdminUpdateWorkspaceCommand command)
+        {
+            command.WorkspaceId = id;
+            var result = await _mediator.Send(command);
+            return Ok(ApiResponse<AdminWorkspaceDto>.Ok(result, "Cập nhật không gian làm việc thành công."));
+        }
+
+        /// <summary>
+        /// [Admin] Chuyển quyền sở hữu không gian làm việc sang thành viên khác
+        /// </summary>
+        [HttpPatch("workspaces/{id:guid}/owner")]
+        public async Task<ActionResult<ApiResponse<bool>>> TransferWorkspaceOwner(Guid id, [FromBody] AdminTransferWorkspaceOwnerCommand command)
+        {
+            command.WorkspaceId = id;
+            await _mediator.Send(command);
+            return Ok(ApiResponse<bool>.Ok(true, "Chuyển quyền sở hữu không gian làm việc thành công."));
+        }
+
+        /// <summary>
+        /// [Admin] Xóa mềm không gian làm việc và toàn bộ dữ liệu trực thuộc
+        /// </summary>
+        [HttpDelete("workspaces/{id:guid}")]
+        public async Task<ActionResult<ApiResponse<bool>>> DeleteWorkspace(Guid id)
+        {
+            await _mediator.Send(new AdminDeleteWorkspaceCommand { WorkspaceId = id });
+            return Ok(ApiResponse<bool>.Ok(true, "Đã xóa mềm không gian làm việc thành công."));
+        }
+
+        /// <summary>
+        /// [Admin] Khôi phục không gian làm việc đã xóa mềm
+        /// </summary>
+        [HttpPost("workspaces/{id:guid}/restore")]
+        public async Task<ActionResult<ApiResponse<AdminWorkspaceDto>>> RestoreWorkspace(Guid id)
+        {
+            var result = await _mediator.Send(new AdminRestoreWorkspaceCommand { WorkspaceId = id });
+            return Ok(ApiResponse<AdminWorkspaceDto>.Ok(result, "Khôi phục không gian làm việc thành công."));
         }
 
         /// <summary>

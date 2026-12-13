@@ -183,7 +183,7 @@ namespace DATN_BE.Shared.Infrastructure.Persistence
                         var isCompletedProp = entry.Property(nameof(Card.IsCompleted));
                         if (isCompletedProp.IsModified)
                         {
-                            var wasCompleted = (bool)(isCompletedProp.OriginalValue ?? false);
+                            var wasCompleted = (bool)isCompletedProp.OriginalValue! ;
                             if (!wasCompleted && card.IsCompleted)
                             {
                                 if (!card.CompletedAt.HasValue)
