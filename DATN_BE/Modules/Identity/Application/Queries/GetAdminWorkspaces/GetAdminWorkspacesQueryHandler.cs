@@ -17,7 +17,9 @@ namespace DATN_BE.Modules.Identity.Application.Queries.GetAdminWorkspaces
 
         public async Task<PagedResult<AdminWorkspaceDto>> Handle(GetAdminWorkspacesQuery request, CancellationToken cancellationToken)
         {
-            var query = _context.Workspaces.AsNoTracking();
+            var query = request.IsDeleted
+                ? _context.Workspaces.IgnoreQueryFilters().AsNoTracking().Where(w => w.IsDeleted)
+                : _context.Workspaces.AsNoTracking();
 
             if (!string.IsNullOrWhiteSpace(request.Search))
             {
@@ -25,8 +27,8 @@ namespace DATN_BE.Modules.Identity.Application.Queries.GetAdminWorkspaces
                 query = query.Where(w =>
                     w.Name.ToLower().Contains(search) ||
                     w.Slug.ToLower().Contains(search) ||
-                    w.Owner.Username.ToLower().Contains(search) ||
-                    w.Owner.Email.ToLower().Contains(search));
+                    (w.Owner != null && w.Owner.Username.ToLower().Contains(search)) ||
+                    (w.Owner != null && w.Owner.Email.ToLower().Contains(search)));
             }
 
             var totalCount = await query.CountAsync(cancellationToken);
@@ -34,8 +36,11 @@ namespace DATN_BE.Modules.Identity.Application.Queries.GetAdminWorkspaces
             var pageIndex = request.PageIndex < 1 ? 1 : request.PageIndex;
             var pageSize = request.PageSize < 1 ? 10 : (request.PageSize > 100 ? 100 : request.PageSize);
 
-            var items = await query
-                .OrderByDescending(w => w.CreatedAt)
+            var orderedQuery = request.IsDeleted
+                ? query.OrderByDescending(w => w.DeletedAt).ThenByDescending(w => w.CreatedAt)
+                : query.OrderByDescending(w => w.CreatedAt);
+
+            var items = await orderedQuery
                 .Skip((pageIndex - 1) * pageSize)
                 .Take(pageSize)
                 .Select(w => new AdminWorkspaceDto
@@ -47,8 +52,13 @@ namespace DATN_BE.Modules.Identity.Application.Queries.GetAdminWorkspaces
                     OwnerId = w.OwnerId,
                     OwnerUsername = w.Owner != null ? w.Owner.Username : string.Empty,
                     OwnerEmail = w.Owner != null ? w.Owner.Email : string.Empty,
+                    OwnerIsActive = w.Owner != null && w.Owner.IsActive && !w.Owner.IsDeleted,
                     MembersCount = w.Members.Count,
-                    ProjectsCount = w.Projects.Count,
+                    ProjectsCount = request.IsDeleted
+                        ? w.Projects.Count(p => p.IsDeleted && p.DeletedAt == w.DeletedAt)
+                        : w.Projects.Count,
+                    IsDeleted = w.IsDeleted,
+                    DeletedAt = w.DeletedAt,
                     CreatedAt = w.CreatedAt
                 })
                 .ToListAsync(cancellationToken);
